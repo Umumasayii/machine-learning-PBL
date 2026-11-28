@@ -151,12 +151,21 @@ rate_chart <- function(df, var, sort = FALSE) {
     style_plot(x_title = "Unemployment rate", x_pct = TRUE, legend = FALSE)
 }
 
+# Grouped bar charts: put the categories in order, from the highest to the
+# lowest average value (used when "Sort bars" is on)
+order_by_value <- function(d, category, value) {
+  average <- tapply(d[[value]], as.character(d[[category]]), mean)
+  d[[category]] <- factor(d[[category]], levels = names(sort(average, decreasing = TRUE)))
+  d
+}
+
 # Grouped bars: unemployment rate of x, split by a second variable
-rate_split_chart <- function(df, x, by) {
+rate_split_chart <- function(df, x, by, sort = FALSE) {
   d <- df %>%
     filter(!is.na(.data[[x]]), !is.na(.data[[by]])) %>%
     group_by(category = .data[[x]], group = .data[[by]]) %>%
     summarise(youth = n(), rate = mean(unemployed), .groups = "drop")
+  if (sort) d <- order_by_value(d, "category", "rate")
   plot_ly(d, x = ~category, y = ~rate, color = ~group, type = "bar",
           colors = pal_series[seq_len(n_distinct(d$group))], customdata = ~youth,
           text = ~pct(rate), textposition = "outside", cliponaxis = FALSE,
@@ -166,9 +175,10 @@ rate_split_chart <- function(df, x, by) {
 }
 
 # Horizontal bars: share of youth in each category
-share_chart <- function(df, var, colour = pal$teal, top = NULL, ordered = FALSE) {
+# ordered = TRUE keeps the natural order (e.g. durations), but only when sorting is off
+share_chart <- function(df, var, colour = pal$teal, top = NULL, ordered = FALSE, sort = FALSE) {
   d <- share_by(df, var)
-  if (ordered) {
+  if (ordered && !sort) {
     d$category <- fct_rev(droplevels(d$category))     # keep natural order
   } else {
     d <- arrange(d, share)
@@ -185,8 +195,9 @@ share_chart <- function(df, var, colour = pal$teal, top = NULL, ordered = FALSE)
 
 # Clustered (side-by-side) bars: share of each category of var, within each group.
 # Example: duration of unemployment (x-axis), one bar for women and one for men.
-clustered_chart <- function(df, var, by) {
+clustered_chart <- function(df, var, by, sort = FALSE) {
   d <- share_by(df, var, by)
+  if (sort) d <- order_by_value(d, "category", "share")
   n <- n_distinct(d$group)
   plot_ly(d, x = ~category, y = ~share, color = ~group, type = "bar",
           colors = pal_series[seq_len(n)],

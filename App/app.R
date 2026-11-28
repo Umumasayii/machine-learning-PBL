@@ -548,7 +548,7 @@ ui <- page_sidebar(
               div(class = "top-divider"),
               # Chart options: show/hide the numbers on the charts, sort the bars
               div(class = "top-switch", input_switch("labels", "Numbers on charts", value = TRUE)),
-              div(class = "top-switch", input_switch("sort_bars", "Sort bars", value = FALSE)),
+              div(class = "top-switch", input_switch("sort_bars", "Sort bars", value = TRUE)),
               input_dark_mode(id = "dark", mode = "light")),
   sidebar = side_panel,
   tags$head(
@@ -700,7 +700,7 @@ server <- function(input, output, session) {
   output$c_rel <- renderPlotly(rate_chart(filtered(), "household_relationship", sort = isTRUE(input$sort_bars)))
   output$i_rel <- renderUI(insight_rate(filtered(), "household_relationship", "household-position"))
 
-  output$c_prov <- renderPlotly(rate_split_chart(filtered(), "province", "residence"))
+  output$c_prov <- renderPlotly(rate_split_chart(filtered(), "province", "residence", sort = isTRUE(input$sort_bars)))
   output$i_prov <- renderUI(insight_rate(filtered(), "province", "provincial"))
 
   # ===========================================================================
@@ -713,7 +713,7 @@ server <- function(input, output, session) {
     else paste("Unemployment by", tolower(var_label(input$x_var)))
   })
   output$c_who <- renderPlotly({
-    if (split_on()) rate_split_chart(filtered(), input$x_var, input$by_var)
+    if (split_on()) rate_split_chart(filtered(), input$x_var, input$by_var, sort = isTRUE(input$sort_bars))
     else rate_chart(filtered(), input$x_var, sort = isTRUE(input$sort_bars))
   })
   output$i_who <- renderUI(insight_rate(filtered(), input$x_var, tolower(var_label(input$x_var))))
@@ -744,8 +744,8 @@ server <- function(input, output, session) {
 
   tvet <- reactive(filter(filtered(), tvet_training == "Yes"))
   output$c_tvet_done  <- renderPlotly(donut_chart(tvet(), "tvet_completed"))
-  output$c_tvet_after <- renderPlotly(share_chart(tvet(), "activity_after_tvet", pal$teal))
-  output$c_tvet_time  <- renderPlotly(share_chart(tvet(), "time_to_job_after_tvet", pal$blue, ordered = TRUE))
+  output$c_tvet_after <- renderPlotly(share_chart(tvet(), "activity_after_tvet", pal$teal, sort = isTRUE(input$sort_bars)))
+  output$c_tvet_time  <- renderPlotly(share_chart(tvet(), "time_to_job_after_tvet", pal$blue, ordered = TRUE, sort = isTRUE(input$sort_bars)))
   output$t_edu <- renderUI(margin_table(filtered(), "education_level"))
 
   # ===========================================================================
@@ -768,14 +768,14 @@ server <- function(input, output, session) {
   output$k_u_parents     <- renderText(pct(share_of(unemployed(), "main_income_source", "Parents")))
   output$k_u_parents_sub <- renderText("rely mainly on their parents")
 
-  output$c_u_dur     <- renderPlotly(share_chart(unemployed(), "unemployment_duration", pal$coral, ordered = TRUE))
+  output$c_u_dur     <- renderPlotly(share_chart(unemployed(), "unemployment_duration", pal$coral, ordered = TRUE, sort = isTRUE(input$sort_bars)))
   output$i_u_dur     <- renderUI(insight_share(unemployed(), "unemployment_duration", "unemployed youth"))
-  output$c_u_dur_sex <- renderPlotly(clustered_chart(unemployed(), "unemployment_duration", "sex"))
+  output$c_u_dur_sex <- renderPlotly(clustered_chart(unemployed(), "unemployment_duration", "sex", sort = isTRUE(input$sort_bars)))
   output$c_u_ever    <- renderPlotly(donut_chart(unemployed(), "ever_worked_before"))
   output$i_u_ever    <- renderUI(insight_share(unemployed(), "ever_worked_before", "unemployed youth (answer to 'ever worked?')"))
-  output$c_u_income  <- renderPlotly(share_chart(unemployed(), "main_income_source", pal$blue))
+  output$c_u_income  <- renderPlotly(share_chart(unemployed(), "main_income_source", pal$blue, sort = isTRUE(input$sort_bars)))
   output$i_u_income  <- renderUI(insight_share(unemployed(), "main_income_source", "unemployed youth"))
-  output$c_u_dur_edu <- renderPlotly(clustered_chart(unemployed(), "unemployment_duration", "education_level"))
+  output$c_u_dur_edu <- renderPlotly(clustered_chart(unemployed(), "unemployment_duration", "education_level", sort = isTRUE(input$sort_bars)))
 
   # ===========================================================================
   # Employed youth
@@ -789,14 +789,14 @@ server <- function(input, output, session) {
   output$k_j_low       <- renderText(pct(share_of(filter(employees(), income_band != "Not stated"), "income_band", "Less than 30,000 RWF")))
   output$k_j_low_sub   <- renderText("of employees with a stated income")
 
-  output$c_j_status <- renderPlotly(share_chart(employed(), "status_in_employment", pal$teal))
+  output$c_j_status <- renderPlotly(share_chart(employed(), "status_in_employment", pal$teal, sort = isTRUE(input$sort_bars)))
   output$i_j_status <- renderUI(insight_share(employed(), "status_in_employment", "employed youth"))
-  output$c_j_occ    <- renderPlotly(share_chart(employed(), "occupation", pal$blue))
+  output$c_j_occ    <- renderPlotly(share_chart(employed(), "occupation", pal$blue, sort = isTRUE(input$sort_bars)))
   output$i_j_occ    <- renderUI(insight_share(employed(), "occupation", "employed youth"))
-  output$c_j_ind    <- renderPlotly(share_chart(employed(), "industry", pal$teal_dark, top = 10))
+  output$c_j_ind    <- renderPlotly(share_chart(employed(), "industry", pal$teal_dark, top = 10, sort = isTRUE(input$sort_bars)))
   output$i_j_ind    <- renderUI(insight_share(employed(), "industry", "employed youth"))
-  output$c_j_formal <- renderPlotly(clustered_chart(employed(), "formal_informal_work", "sex"))
-  output$c_j_hours  <- renderPlotly(share_chart(employed(), "usual_hours", pal$blue, ordered = TRUE))
+  output$c_j_formal <- renderPlotly(clustered_chart(employed(), "formal_informal_work", "sex", sort = isTRUE(input$sort_bars)))
+  output$c_j_hours  <- renderPlotly(share_chart(employed(), "usual_hours", pal$blue, ordered = TRUE, sort = isTRUE(input$sort_bars)))
 
   output$c_j_benefits <- renderPlotly({
     d <- employees() %>%
@@ -805,6 +805,7 @@ server <- function(input, output, session) {
                 `Social security`  = mean(social_security == "Yes", na.rm = TRUE),
                 `Paid leave`       = mean(paid_leave == "Yes", na.rm = TRUE)) %>%
       pivot_longer(-sex, names_to = "benefit", values_to = "share")
+    if (isTRUE(input$sort_bars)) d <- order_by_value(d, "benefit", "share")
     plot_ly(d, x = ~benefit, y = ~share, color = ~sex, colors = c(pal$blue, pal$gold), type = "bar",
             text = ~pct(share, 1), textposition = "outside", cliponaxis = FALSE,
             hovertemplate = "%{x}<br>%{fullData.name}: %{y:.1%}<extra></extra>") %>%
@@ -812,8 +813,8 @@ server <- function(input, output, session) {
       style_plot(y_title = "Share of employees", y_pct = TRUE)
   })
   output$c_j_income <- renderPlotly(share_chart(filter(employees(), income_band != "Not stated"),
-                                                "income_band", pal$teal, ordered = TRUE))
-  output$c_j_found  <- renderPlotly(share_chart(employees(), "how_job_found", pal$teal))
+                                                "income_band", pal$teal, ordered = TRUE, sort = isTRUE(input$sort_bars)))
+  output$c_j_found  <- renderPlotly(share_chart(employees(), "how_job_found", pal$teal, sort = isTRUE(input$sort_bars)))
   output$i_j_found  <- renderUI(insight_share(employees(), "how_job_found", "employees"))
 
   # ===========================================================================
@@ -836,6 +837,7 @@ server <- function(input, output, session) {
   })
   output$c_h_care <- renderPlotly({
     d <- care_data()
+    if (isTRUE(input$sort_bars)) d <- order_by_value(d, "activity", "share")
     plot_ly(d, x = ~activity, y = ~share, color = ~group, colors = c(pal$blue, pal$gold),
             type = "bar", text = ~pct(share, 1), textposition = "outside", cliponaxis = FALSE,
             hovertemplate = "%{x}<br>%{fullData.name}: %{y:.1%}<extra></extra>") %>%
@@ -849,7 +851,7 @@ server <- function(input, output, session) {
                  pct(d$share[1]), d$group[1], pct(d$share[2]), d$group[2]))
   })
   output$c_h_reason <- renderPlotly(
-    share_chart(filter(filtered(), reason_for_moving != "Did not move"), "reason_for_moving", pal$blue))
+    share_chart(filter(filtered(), reason_for_moving != "Did not move"), "reason_for_moving", pal$blue, sort = isTRUE(input$sort_bars)))
 
   # ===========================================================================
   # Model & predictions (not affected by the sidebar filters)
