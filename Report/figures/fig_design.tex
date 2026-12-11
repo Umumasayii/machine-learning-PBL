@@ -1,0 +1,31 @@
+% How the data were used: the validation design (drawn, numbers from the generated macros)
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=6mm,
+  box/.style={rounded corners=4pt, align=center, inner sep=6pt, text width=#1, drop shadow={opacity=0.15, shadow xshift=0.4mm, shadow yshift=-0.4mm}},
+  box/.default=2.5cm,
+  arrow/.style={-{Stealth[length=2.4mm]}, line width=0.9pt, muted},
+  chip/.style={rounded corners=6pt, fill=tealsoft, text=teal!70!black, font=\sffamily\tiny\bfseries, inner sep=3pt, minimum height=4.2mm}]
+  \node[box, fill=navy, text=white] (sample) {\textbf{\small Analytical sample}\\[2pt]\nRecords records\\\nHouseholds households};
+  \node[box, fill=teal, text=white, right=8mm of sample, yshift=11mm] (train) {\textbf{\small Training: 70\%}\\[2pt]\nTrain records\\\hhTrain households};
+  \node[box, fill=coral, text=white, right=8mm of sample, yshift=-11mm] (test) {\textbf{\small Test: 30\%}\\[2pt]\nTest records\\\hhTest households};
+  \draw[arrow] (sample.east) -- ++(5mm,0) |- (train.west);
+  \draw[arrow] (sample.east) -- ++(5mm,0) |- (test.west);
+  % five household folds
+  \foreach \i in {1,...,5} {
+    \node[rounded corners=2pt, minimum width=6.5mm, minimum height=6.5mm, fill=teal!\the\numexpr 15+12*\i\relax, text=white,
+          font=\sffamily\tiny\bfseries] (f\i) at ($(train.east)+(5mm+\i*7.0mm-7.0mm,0)$) {F\i};
+  }
+  \node[above=0.5mm of f3, font=\sffamily\tiny, text=muted] {5 household-grouped CV folds};
+  \draw[arrow] (train.east) -- (f1.west);
+  % the five rules
+  \node[chip, right=5mm of f5, yshift=7.5mm] (ra) {A\ \ feature set};
+  \node[chip, below=1mm of ra.south west, anchor=north west] (rb) {B\ \ class balance};
+  \node[chip, below=1mm of rb.south west, anchor=north west] (rc) {C\ \ \nAlgorithms algorithms};
+  \node[chip, below=1mm of rc.south west, anchor=north west] (rd) {D\ \ calibration};
+  \node[chip, below=1mm of rd.south west, anchor=north west] (re) {E\ \ cut-off};
+  \draw[arrow] (f5.east) -- (rc.west);
+  % the lock
+  \node[box=2.3cm, fill=white, draw=teal, line width=1.1pt, dashed, text=ink, right=5mm of rc] (lock)
+       {\textcolor{teal}{\faLock}\ \textbf{Locked}\\[2pt]\winner\\cut-off \threshold};
+  \draw[arrow] (rc.east -| re.east) ++(0,0) -- (lock.west);
+  \draw[arrow, coral, line width=1.1pt] (lock.south) |- node[pos=0.75, below, text=coral, font=\sffamily\tiny\bfseries] {scored once, after the lock} (test.east);
+\end{tikzpicture}

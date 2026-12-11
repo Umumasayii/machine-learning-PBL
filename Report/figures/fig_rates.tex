@@ -1,0 +1,31 @@
+% Share of records unemployed by group: small multiples in two columns
+\pgfplotstableread[col sep=comma]{figure_data/rate_education.csv}\tbledu
+\pgfplotstableread[col sep=comma]{figure_data/rate_sex.csv}\tblsex
+\pgfplotstableread[col sep=comma]{figure_data/rate_residence.csv}\tblres
+\pgfplotstableread[col sep=comma]{figure_data/rate_province.csv}\tblprov
+\pgfplotstableread[col sep=comma]{figure_data/rate_age.csv}\tblage
+\newcommand{\ratepanel}[1]{%
+  \addplot[xbar, bar width=0.27cm, bar shift=0pt, fill=teal, draw=none] table[x=Share, y expr=\coordindex, meta expr=\thisrow{Share}*100,
+    restrict expr to domain={\thisrow{Above}}{0:0}] {#1};
+  \addplot[xbar, bar width=0.27cm, bar shift=0pt, fill=coral, draw=none] table[x=Share, y expr=\coordindex, meta expr=\thisrow{Share}*100,
+    restrict expr to domain={\thisrow{Above}}{1:1}] {#1};
+  \refline{\overallShare}}
+\begin{tikzpicture}
+\pgfplotsset{ratebase/.style={hbars=0.42cm, width=4.6cm, xmin=0, xmax=0.30, xtick={0,0.1,0.2,0.3},
+  yticklabel style={text width=2.6cm, align=right}}}
+% left column
+\begin{axis}[ratebase, name=edu, panel title=Education level, yticklabels from table={\tbledu}{Group}] \ratepanel{\tbledu} \end{axis}
+\begin{axis}[ratebase, name=sex, panel title=Sex, yticklabels from table={\tblsex}{Group},
+  at={(edu.below south west)}, anchor=above north west, yshift=-0.55cm] \ratepanel{\tblsex} \end{axis}
+\begin{axis}[ratebase, name=res, panel title=Residence, yticklabels from table={\tblres}{Group},
+  at={(sex.below south west)}, anchor=above north west, yshift=-0.55cm] \ratepanel{\tblres} \end{axis}
+% right column
+\begin{axis}[ratebase, name=prov, panel title=Province, yticklabels from table={\tblprov}{Group},
+  at={(edu.north east)}, anchor=north west, xshift=4.3cm] \ratepanel{\tblprov} \end{axis}
+\begin{axis}[ratebase, name=age, panel title=Age group, yticklabels from table={\tblage}{Group},
+  at={(prov.below south west)}, anchor=above north west, yshift=-0.55cm] \ratepanel{\tblage} \end{axis}
+% legend
+\node[anchor=north west, font=\sffamily\scriptsize, text=ink, align=left] at ($(age.below south west)+(-2.75cm,-0.45cm)$)
+  {\textcolor{coral}{\rule{7pt}{7pt}}\ above the overall share \quad \textcolor{teal}{\rule{7pt}{7pt}}\ below it\\[2pt]
+   \textcolor{muted}{- - -}\ all records (\pgfmathparse{\overallShare*100}\pgfmathprintnumber[fixed,precision=1]{\pgfmathresult}\%)};
+\end{tikzpicture}

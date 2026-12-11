@@ -1,0 +1,4 @@
+"Check","Mean_CV_ROC","SD_CV_ROC","Difference_vs_locked"
+"Locked model (household folds)",0.659344291188841,0.0246536554939564,0
+"Without sex (household folds)",0.648370636827132,0.0178092444204527,-0.0109736543617093
+"Locked model (PSU folds: unseen areas)",0.660251343637024,0.0119466620822229,0.000907052448182566

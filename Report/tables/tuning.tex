@@ -1,0 +1,24 @@
+\sffamily\footnotesize
+\rowcolors{2}{white}{zebra}
+\begin{tabular}{p{3.4cm}p{8.6cm}r}
+\toprule
+\rowcolor{navy}\textcolor{white}{\textbf{Model}} & \textcolor{white}{\textbf{Tuned values (best)}} & \textcolor{white}{\textbf{Grid size}} \\
+\midrule
+Gradient boosting & n.trees = 100, interaction.depth = 3, shrinkage = 0.05, n.minobsinnode = 20 & 9 \\
+AdaBoost & n.trees = 100, interaction.depth = 3, shrinkage = 0.05, n.minobsinnode = 20 & 9 \\
+Random forest & mtry = 6, splitrule = gini, min.node.size = 60 & 9 \\
+Extra trees & mtry = 2, splitrule = extratrees, min.node.size = 60 & 9 \\
+RDA & gamma = 0.1, lambda = 1 & 9 \\
+Elastic net & alpha = 0.5, lambda = 0.00193 & 40 \\
+Lasso & alpha = 1, lambda = 0.001 & 10 \\
+Ridge & alpha = 0, lambda = 0.00774 & 10 \\
+Logistic regression & parameter = none & 1 \\
+QDA & gamma = 0.3, lambda = 0 & 4 \\
+LDA & parameter = none & 1 \\
+Naive Bayes & laplace = 1, usekernel = FALSE, adjust = 1 & 2 \\
+Decision tree & cp = 0.000602 & 10 \\
+KNN & k = 151 & 5 \\
+Linear SVM & C = 0.01 & 2 \\
+Dummy (majority) & parameter = none & 1 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,81 @@
+"Model","Fold","ROC"
+"Logistic regression","Fold1",0.660844108128391
+"Logistic regression","Fold2",0.66670380907223
+"Logistic regression","Fold3",0.649694608421881
+"Logistic regression","Fold4",0.623938788319239
+"Logistic regression","Fold5",0.635951832064793
+"Elastic net","Fold1",0.656824471162114
+"Elastic net","Fold4",0.628793109143763
+"Elastic net","Fold5",0.640843792691257
+"Elastic net","Fold2",0.667014382803856
+"Elastic net","Fold3",0.650765053128689
+"Decision tree","Fold1",0.638560998108222
+"Decision tree","Fold2",0.662516990674885
+"Decision tree","Fold3",0.64170720188902
+"Decision tree","Fold4",0.618659156976744
+"Decision tree","Fold5",0.627444836797424
+"KNN","Fold1",0.653150357248949
+"KNN","Fold3",0.616698150334514
+"KNN","Fold4",0.62592246960888
+"KNN","Fold5",0.610757129439891
+"KNN","Fold2",0.626196459617512
+"Linear SVM","Fold1",0.560492331264364
+"Linear SVM","Fold2",0.515410937253043
+"Linear SVM","Fold3",0.51122471467926
+"Linear SVM","Fold4",0.498639832188161
+"Linear SVM","Fold5",0.498752805425449
+"Random forest","Fold4",0.639922205338266
+"Random forest","Fold3",0.642968122786305
+"Random forest","Fold1",0.695987398571004
+"Random forest","Fold2",0.673800379326695
+"Random forest","Fold5",0.644043349921936
+"AdaBoost","Fold4",0.649212143234672
+"AdaBoost","Fold3",0.659236521054703
+"AdaBoost","Fold1",0.674449273776207
+"AdaBoost","Fold2",0.658671566303145
+"AdaBoost","Fold5",0.655842908372365
+"Gradient boosting","Fold4",0.650925772991543
+"Gradient boosting","Fold3",0.655010625737898
+"Gradient boosting","Fold1",0.678909804412064
+"Gradient boosting","Fold2",0.663461356092935
+"Gradient boosting","Fold5",0.653482691744731
+"Ridge","Fold1",0.659080533450071
+"Ridge","Fold2",0.667550972024656
+"Ridge","Fold4",0.626591404598309
+"Ridge","Fold5",0.639196367583919
+"Ridge","Fold3",0.650944510035419
+"Lasso","Fold1",0.656851049858508
+"Lasso","Fold2",0.666877667140825
+"Lasso","Fold4",0.628442950581395
+"Lasso","Fold5",0.641020656469555
+"Lasso","Fold3",0.650478551751279
+"LDA","Fold1",0.657764106252247
+"LDA","Fold2",0.664807175596649
+"LDA","Fold3",0.646456513183786
+"LDA","Fold4",0.625403838530655
+"LDA","Fold5",0.635221506635441
+"Naive Bayes","Fold1",0.632805146886384
+"Naive Bayes","Fold2",0.654309309309309
+"Naive Bayes","Fold3",0.64447619047619
+"Naive Bayes","Fold4",0.642733383985201
+"Naive Bayes","Fold5",0.634770199063232
+"QDA","Fold1",0.661360047528963
+"QDA","Fold2",0.650318476371108
+"QDA","Fold3",0.636887052341598
+"QDA","Fold4",0.650028904598309
+"QDA","Fold5",0.638019308645589
+"RDA","Fold4",0.640911568446089
+"RDA","Fold3",0.648140889413617
+"RDA","Fold2",0.663825667773036
+"RDA","Fold5",0.647031737900078
+"RDA","Fold1",0.645189255952846
+"Extra trees","Fold4",0.648555595930233
+"Extra trees","Fold3",0.644926406926407
+"Extra trees","Fold2",0.666844476055002
+"Extra trees","Fold5",0.649811243657299
+"Extra trees","Fold1",0.672046246931724
+"Dummy (majority)","Fold1",0.5
+"Dummy (majority)","Fold2",0.5
+"Dummy (majority)","Fold3",0.5
+"Dummy (majority)","Fold4",0.5
+"Dummy (majority)","Fold5",0.5

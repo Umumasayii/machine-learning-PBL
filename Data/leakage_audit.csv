@@ -1,0 +1,8 @@
+"Excluded","Reason"
+"status1, YUR1, UR1, LU2-LU4, LFPR, employed16, wap16, youngs","Labour-force status or indicators computed from it"
+"neetyoung, neetyouth","NEET is derived from employment status"
+"C01-C26 (work and job-search questions)","Questions about working or looking for work define the outcome"
+"D03A-DS10A, icse18A, indd01, indd03, IEV2, main_sect, isco/isic codes","Job characteristics exist only for the employed"
+"usualhrs, usual_h, act_hrs, TRU, TRUR, cash, intcash","Hours and income exist only for the employed"
+"UD, F01A, F01B, F02, F05","Asked only to the unemployed or inactive"
+"HHID, PSU_NO, QH_NO, lfs_strata, weight2","Identifiers and survey keys: used only for grouping"

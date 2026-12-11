@@ -1,15 +1,24 @@
+# Private survey data: record-level files are NEVER published (NISR terms)
+Data/*.dta
+Data/*.rds
+Data/*.csv
+Data/*.xlsx
+!Data/group_members.csv
+!Data/data_dictionary.csv
+!Data/leakage_audit.csv
+
+# Old folder left by the move (empty)
+v2_ML_revision/
+
 # R session files
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 
-# Large trained models (over 50 MB) - re-create them by running the scripts
-Outputs/ML/models/
-Outputs/ML/trained_models.rds
-
 # Deployment settings (local only)
 App/rsconnect/
+rsconnect/
 
 # LaTeX temporary files
 *.aux

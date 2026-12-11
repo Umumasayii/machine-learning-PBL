@@ -1,0 +1,12 @@
+% Confusion matrix of the locked model on the test set (numbers from the generated macros)
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  tile/.style={minimum width=3.3cm, minimum height=1.9cm, align=center, rounded corners=4pt, text=white}]
+  \node[tile, fill=teal]          (tp) at (0,0)      {{\large\bfseries \TP}\\[1pt] found\\{\tiny \testRecall\ of the unemployed}};
+  \node[tile, fill=coral!80]      (fn) at (3.45,0)   {{\large\bfseries \FN}\\[1pt] missed\\{\tiny \missRate\ of the unemployed}};
+  \node[tile, fill=coral!55]      (fp) at (0,-2.05)  {{\large\bfseries \FP}\\[1pt] false alarms\\{\tiny \falseAlarmRate\ of the employed}};
+  \node[tile, fill=teal!75]       (tn) at (3.45,-2.05) {{\large\bfseries \TN}\\[1pt] correctly cleared\\{\tiny \testSpec\ of the employed}};
+  \node[above=1mm of tp, font=\sffamily\scriptsize\bfseries, text=navy] {Predicted unemployed};
+  \node[above=1mm of fn, font=\sffamily\scriptsize\bfseries, text=navy] {Predicted employed};
+  \node[left=1mm of tp, rotate=90, anchor=south, font=\sffamily\scriptsize\bfseries, text=navy] {Actually unemployed};
+  \node[left=1mm of fp, rotate=90, anchor=south, font=\sffamily\scriptsize\bfseries, text=navy] {Actually employed};
+\end{tikzpicture}

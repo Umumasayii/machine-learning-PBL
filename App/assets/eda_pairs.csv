@@ -1,0 +1,1237 @@
+"Variable_1","Variable_2","Level_1","Level_2","Records","Unemployed","Rate"
+"sex","age_group","Female","16-19",1652,273,0.165254237288136
+"sex","age_group","Female","20-24",2905,561,0.193115318416523
+"sex","age_group","Female","25-30",3097,500,0.161446561188247
+"sex","age_group","Male","16-19",1935,284,0.146770025839793
+"sex","age_group","Male","20-24",3065,398,0.129853181076672
+"sex","age_group","Male","25-30",3304,337,0.101997578692494
+"sex","education_level","Female","Lower secondary",984,184,0.186991869918699
+"sex","education_level","Female","No level completed",2316,362,0.156303972366149
+"sex","education_level","Female","Primary",2830,429,0.151590106007067
+"sex","education_level","Female","University",274,53,0.193430656934307
+"sex","education_level","Female","Upper secondary",1250,306,0.2448
+"sex","education_level","Male","Lower secondary",847,100,0.118063754427391
+"sex","education_level","Male","No level completed",3341,360,0.107752170008979
+"sex","education_level","Male","Primary",2756,295,0.107039187227866
+"sex","education_level","Male","University",288,47,0.163194444444444
+"sex","education_level","Male","Upper secondary",1072,217,0.202425373134328
+"sex","residence","Female","Rural",4579,809,0.176676130159423
+"sex","residence","Female","Urban",3075,525,0.170731707317073
+"sex","residence","Male","Rural",5278,680,0.128836680560818
+"sex","residence","Male","Urban",3026,339,0.11202908129544
+"sex","province","Female","City of Kigali",1515,260,0.171617161716172
+"sex","province","Female","Eastern Province",1786,293,0.164053751399776
+"sex","province","Female","Northern Province",1196,226,0.188963210702341
+"sex","province","Female","Southern Province",1442,288,0.199722607489598
+"sex","province","Female","Western Province",1715,267,0.155685131195335
+"sex","province","Male","City of Kigali",1503,147,0.0978043912175649
+"sex","province","Male","Eastern Province",1849,192,0.103839913466739
+"sex","province","Male","Northern Province",1339,173,0.129200896191187
+"sex","province","Male","Southern Province",1858,270,0.145317545748116
+"sex","province","Male","Western Province",1755,237,0.135042735042735
+"sex","marital_status","Female","Living together",1815,360,0.198347107438017
+"sex","marital_status","Female","Married",991,155,0.156407669021191
+"sex","marital_status","Female","Previously married",313,41,0.130990415335463
+"sex","marital_status","Female","Single",4535,778,0.171554575523705
+"sex","marital_status","Male","Living together",1611,127,0.0788330229671012
+"sex","marital_status","Male","Married",690,71,0.102898550724638
+"sex","marital_status","Male","Previously married",67,5,0.0746268656716418
+"sex","marital_status","Male","Single",5936,816,0.137466307277628
+"sex","education_track","Female","General education",4357,807,0.185219187514345
+"sex","education_track","Female","No level completed",2188,348,0.159049360146252
+"sex","education_track","Female","TVET",1109,179,0.161406672678088
+"sex","education_track","Male","General education",3775,492,0.130331125827815
+"sex","education_track","Male","No level completed",3163,337,0.106544419854568
+"sex","education_track","Male","TVET",1366,190,0.13909224011713
+"sex","tvet_training","Female","No",5698,986,0.173043173043173
+"sex","tvet_training","Female","Not stated",237,55,0.232067510548523
+"sex","tvet_training","Female","Yes",1719,293,0.170447934845841
+"sex","tvet_training","Male","No",6109,720,0.117858896709772
+"sex","tvet_training","Male","Not stated",321,52,0.161993769470405
+"sex","tvet_training","Male","Yes",1874,247,0.131803628601921
+"sex","household_relationship","Female","Brother or Sister",123,30,0.24390243902439
+"sex","household_relationship","Female","Child (Son/daughter)",3026,642,0.212161269001983
+"sex","household_relationship","Female","Domestic worker",729,1,0.00137174211248285
+"sex","household_relationship","Female","Grand child",170,42,0.247058823529412
+"sex","household_relationship","Female","Household Head",610,71,0.116393442622951
+"sex","household_relationship","Female","Non relative",135,23,0.17037037037037
+"sex","household_relationship","Female","Other",84,8,0.0952380952380952
+"sex","household_relationship","Female","Other relative",86,18,0.209302325581395
+"sex","household_relationship","Female","Spouse (Wife/Husband)",2691,499,0.185432924563359
+"sex","household_relationship","Male","Brother or Sister",169,23,0.136094674556213
+"sex","household_relationship","Male","Child (Son/daughter)",3846,672,0.174726989079563
+"sex","household_relationship","Male","Domestic worker",304,0,0
+"sex","household_relationship","Male","Grand child",240,38,0.158333333333333
+"sex","household_relationship","Male","Household Head",3114,227,0.0728965960179833
+"sex","household_relationship","Male","Non relative",405,30,0.0740740740740741
+"sex","household_relationship","Male","Other",61,9,0.147540983606557
+"sex","household_relationship","Male","Other relative",128,18,0.140625
+"sex","household_relationship","Male","Spouse (Wife/Husband)",37,2,0.0540540540540541
+"sex","current_student","Female","No",7105,1222,0.171991555242787
+"sex","current_student","Female","Yes",549,112,0.204007285974499
+"sex","current_student","Male","No",7680,907,0.118098958333333
+"sex","current_student","Male","Yes",624,112,0.179487179487179
+"age_group","sex","16-19","Female",1652,273,0.165254237288136
+"age_group","sex","16-19","Male",1935,284,0.146770025839793
+"age_group","sex","20-24","Female",2905,561,0.193115318416523
+"age_group","sex","20-24","Male",3065,398,0.129853181076672
+"age_group","sex","25-30","Female",3097,500,0.161446561188247
+"age_group","sex","25-30","Male",3304,337,0.101997578692494
+"age_group","education_level","16-19","Lower secondary",340,60,0.176470588235294
+"age_group","education_level","16-19","No level completed",1679,239,0.142346634901727
+"age_group","education_level","16-19","Primary",1455,213,0.14639175257732
+"age_group","education_level","16-19","University",NA,NA,NA
+"age_group","education_level","16-19","Upper secondary",112,45,0.401785714285714
+"age_group","education_level","20-24","Lower secondary",773,129,0.166882276843467
+"age_group","education_level","20-24","No level completed",1884,224,0.118895966029724
+"age_group","education_level","20-24","Primary",2152,270,0.12546468401487
+"age_group","education_level","20-24","University",99,21,0.212121212121212
+"age_group","education_level","20-24","Upper secondary",1062,315,0.296610169491525
+"age_group","education_level","25-30","Lower secondary",718,95,0.132311977715877
+"age_group","education_level","25-30","No level completed",2094,259,0.123686723973257
+"age_group","education_level","25-30","Primary",1979,241,0.12177867609904
+"age_group","education_level","25-30","University",462,79,0.170995670995671
+"age_group","education_level","25-30","Upper secondary",1148,163,0.14198606271777
+"age_group","residence","16-19","Rural",2522,407,0.161379857256146
+"age_group","residence","16-19","Urban",1065,150,0.140845070422535
+"age_group","residence","20-24","Rural",3663,575,0.156975156975157
+"age_group","residence","20-24","Urban",2307,384,0.166449934980494
+"age_group","residence","25-30","Rural",3672,507,0.138071895424837
+"age_group","residence","25-30","Urban",2729,330,0.120923415170392
+"age_group","province","16-19","City of Kigali",442,63,0.142533936651584
+"age_group","province","16-19","Eastern Province",852,104,0.122065727699531
+"age_group","province","16-19","Northern Province",574,99,0.172473867595819
+"age_group","province","16-19","Southern Province",892,162,0.181614349775785
+"age_group","province","16-19","Western Province",827,129,0.155985489721886
+"age_group","province","20-24","City of Kigali",1194,189,0.158291457286432
+"age_group","province","20-24","Eastern Province",1384,209,0.151011560693642
+"age_group","province","20-24","Northern Province",964,155,0.160788381742739
+"age_group","province","20-24","Southern Province",1191,226,0.18975650713686
+"age_group","province","20-24","Western Province",1237,180,0.145513338722716
+"age_group","province","25-30","City of Kigali",1382,155,0.112156295224313
+"age_group","province","25-30","Eastern Province",1399,172,0.122944960686204
+"age_group","province","25-30","Northern Province",997,145,0.14543630892678
+"age_group","province","25-30","Southern Province",1217,170,0.139687756778965
+"age_group","province","25-30","Western Province",1406,195,0.138691322901849
+"age_group","marital_status","16-19","Living together",96,25,0.260416666666667
+"age_group","marital_status","16-19","Married",NA,NA,NA
+"age_group","marital_status","16-19","Previously married",NA,NA,NA
+"age_group","marital_status","16-19","Single",3485,531,0.152367288378766
+"age_group","marital_status","20-24","Living together",1137,169,0.148636763412489
+"age_group","marital_status","20-24","Married",215,38,0.176744186046512
+"age_group","marital_status","20-24","Previously married",98,14,0.142857142857143
+"age_group","marital_status","20-24","Single",4520,738,0.163274336283186
+"age_group","marital_status","25-30","Living together",2193,293,0.133606931144551
+"age_group","marital_status","25-30","Married",1465,187,0.127645051194539
+"age_group","marital_status","25-30","Previously married",277,32,0.115523465703971
+"age_group","marital_status","25-30","Single",2466,325,0.131792376317924
+"age_group","education_track","16-19","General education",1743,289,0.165806081468732
+"age_group","education_track","16-19","No level completed",1643,234,0.142422398052343
+"age_group","education_track","16-19","TVET",201,34,0.169154228855721
+"age_group","education_track","20-24","General education",3205,578,0.180343213728549
+"age_group","education_track","20-24","No level completed",1781,212,0.119034250421112
+"age_group","education_track","20-24","TVET",984,169,0.171747967479675
+"age_group","education_track","25-30","General education",3184,432,0.135678391959799
+"age_group","education_track","25-30","No level completed",1927,239,0.124026984950701
+"age_group","education_track","25-30","TVET",1290,166,0.128682170542636
+"age_group","tvet_training","16-19","No",3082,466,0.151200519143413
+"age_group","tvet_training","16-19","Not stated",162,24,0.148148148148148
+"age_group","tvet_training","16-19","Yes",343,67,0.19533527696793
+"age_group","tvet_training","20-24","No",4287,655,0.152787497084208
+"age_group","tvet_training","20-24","Not stated",246,66,0.268292682926829
+"age_group","tvet_training","20-24","Yes",1437,238,0.16562282533055
+"age_group","tvet_training","25-30","No",4438,585,0.13181613339342
+"age_group","tvet_training","25-30","Not stated",150,17,0.113333333333333
+"age_group","tvet_training","25-30","Yes",1813,235,0.129619415333701
+"age_group","household_relationship","16-19","Brother or Sister",50,7,0.14
+"age_group","household_relationship","16-19","Child (Son/daughter)",2479,453,0.18273497377975
+"age_group","household_relationship","16-19","Domestic worker",460,0,0
+"age_group","household_relationship","16-19","Grand child",196,41,0.209183673469388
+"age_group","household_relationship","16-19","Household Head",101,7,0.0693069306930693
+"age_group","household_relationship","16-19","Non relative",134,13,0.0970149253731343
+"age_group","household_relationship","16-19","Other",34,5,0.147058823529412
+"age_group","household_relationship","16-19","Other relative",55,9,0.163636363636364
+"age_group","household_relationship","16-19","Spouse (Wife/Husband)",78,22,0.282051282051282
+"age_group","household_relationship","20-24","Brother or Sister",141,30,0.212765957446809
+"age_group","household_relationship","20-24","Child (Son/daughter)",2994,611,0.204074816299265
+"age_group","household_relationship","20-24","Domestic worker",436,1,0.00229357798165138
+"age_group","household_relationship","20-24","Grand child",156,30,0.192307692307692
+"age_group","household_relationship","20-24","Household Head",999,63,0.0630630630630631
+"age_group","household_relationship","20-24","Non relative",257,29,0.11284046692607
+"age_group","household_relationship","20-24","Other",55,4,0.0727272727272727
+"age_group","household_relationship","20-24","Other relative",99,20,0.202020202020202
+"age_group","household_relationship","20-24","Spouse (Wife/Husband)",833,171,0.205282112845138
+"age_group","household_relationship","25-30","Brother or Sister",101,16,0.158415841584158
+"age_group","household_relationship","25-30","Child (Son/daughter)",1399,250,0.178699070764832
+"age_group","household_relationship","25-30","Domestic worker",137,0,0
+"age_group","household_relationship","25-30","Grand child",58,9,0.155172413793103
+"age_group","household_relationship","25-30","Household Head",2624,228,0.086890243902439
+"age_group","household_relationship","25-30","Non relative",149,11,0.0738255033557047
+"age_group","household_relationship","25-30","Other",56,8,0.142857142857143
+"age_group","household_relationship","25-30","Other relative",60,7,0.116666666666667
+"age_group","household_relationship","25-30","Spouse (Wife/Husband)",1817,308,0.169510181618052
+"age_group","current_student","16-19","No",2961,464,0.156703816278284
+"age_group","current_student","16-19","Yes",626,93,0.148562300319489
+"age_group","current_student","20-24","No",5591,858,0.153460919334645
+"age_group","current_student","20-24","Yes",379,101,0.266490765171504
+"age_group","current_student","25-30","No",6233,807,0.12947216428686
+"age_group","current_student","25-30","Yes",168,30,0.178571428571429
+"education_level","sex","Lower secondary","Female",984,184,0.186991869918699
+"education_level","sex","Lower secondary","Male",847,100,0.118063754427391
+"education_level","sex","No level completed","Female",2316,362,0.156303972366149
+"education_level","sex","No level completed","Male",3341,360,0.107752170008979
+"education_level","sex","Primary","Female",2830,429,0.151590106007067
+"education_level","sex","Primary","Male",2756,295,0.107039187227866
+"education_level","sex","University","Female",274,53,0.193430656934307
+"education_level","sex","University","Male",288,47,0.163194444444444
+"education_level","sex","Upper secondary","Female",1250,306,0.2448
+"education_level","sex","Upper secondary","Male",1072,217,0.202425373134328
+"education_level","age_group","Lower secondary","16-19",340,60,0.176470588235294
+"education_level","age_group","Lower secondary","20-24",773,129,0.166882276843467
+"education_level","age_group","Lower secondary","25-30",718,95,0.132311977715877
+"education_level","age_group","No level completed","16-19",1679,239,0.142346634901727
+"education_level","age_group","No level completed","20-24",1884,224,0.118895966029724
+"education_level","age_group","No level completed","25-30",2094,259,0.123686723973257
+"education_level","age_group","Primary","16-19",1455,213,0.14639175257732
+"education_level","age_group","Primary","20-24",2152,270,0.12546468401487
+"education_level","age_group","Primary","25-30",1979,241,0.12177867609904
+"education_level","age_group","University","16-19",NA,NA,NA
+"education_level","age_group","University","20-24",99,21,0.212121212121212
+"education_level","age_group","University","25-30",462,79,0.170995670995671
+"education_level","age_group","Upper secondary","16-19",112,45,0.401785714285714
+"education_level","age_group","Upper secondary","20-24",1062,315,0.296610169491525
+"education_level","age_group","Upper secondary","25-30",1148,163,0.14198606271777
+"education_level","residence","Lower secondary","Rural",970,169,0.174226804123711
+"education_level","residence","Lower secondary","Urban",861,115,0.133565621370499
+"education_level","residence","No level completed","Rural",4206,573,0.13623395149786
+"education_level","residence","No level completed","Urban",1451,149,0.102687801516196
+"education_level","residence","Primary","Rural",3666,506,0.138025095471904
+"education_level","residence","Primary","Urban",1920,218,0.113541666666667
+"education_level","residence","University","Rural",141,31,0.219858156028369
+"education_level","residence","University","Urban",421,69,0.163895486935867
+"education_level","residence","Upper secondary","Rural",874,210,0.240274599542334
+"education_level","residence","Upper secondary","Urban",1448,313,0.216160220994475
+"education_level","province","Lower secondary","City of Kigali",461,55,0.119305856832972
+"education_level","province","Lower secondary","Eastern Province",348,48,0.137931034482759
+"education_level","province","Lower secondary","Northern Province",332,59,0.177710843373494
+"education_level","province","Lower secondary","Southern Province",348,68,0.195402298850575
+"education_level","province","Lower secondary","Western Province",342,54,0.157894736842105
+"education_level","province","No level completed","City of Kigali",555,46,0.0828828828828829
+"education_level","province","No level completed","Eastern Province",1524,189,0.124015748031496
+"education_level","province","No level completed","Northern Province",853,109,0.12778429073857
+"education_level","province","No level completed","Southern Province",1280,190,0.1484375
+"education_level","province","No level completed","Western Province",1445,188,0.130103806228374
+"education_level","province","Primary","City of Kigali",939,91,0.0969116080937167
+"education_level","province","Primary","Eastern Province",1245,138,0.110843373493976
+"education_level","province","Primary","Northern Province",969,147,0.151702786377709
+"education_level","province","Primary","Southern Province",1211,189,0.15606936416185
+"education_level","province","Primary","Western Province",1222,159,0.130114566284779
+"education_level","province","University","City of Kigali",269,42,0.156133828996283
+"education_level","province","University","Eastern Province",81,13,0.160493827160494
+"education_level","province","University","Northern Province",77,16,0.207792207792208
+"education_level","province","University","Southern Province",57,7,0.12280701754386
+"education_level","province","University","Western Province",78,22,0.282051282051282
+"education_level","province","Upper secondary","City of Kigali",794,173,0.217884130982368
+"education_level","province","Upper secondary","Eastern Province",437,97,0.221967963386728
+"education_level","province","Upper secondary","Northern Province",304,68,0.223684210526316
+"education_level","province","Upper secondary","Southern Province",404,104,0.257425742574257
+"education_level","province","Upper secondary","Western Province",383,81,0.211488250652742
+"education_level","marital_status","Lower secondary","Living together",375,74,0.197333333333333
+"education_level","marital_status","Lower secondary","Married",230,28,0.121739130434783
+"education_level","marital_status","Lower secondary","Previously married",NA,NA,NA
+"education_level","marital_status","Lower secondary","Single",1201,177,0.147377185678601
+"education_level","marital_status","No level completed","Living together",1555,218,0.140192926045016
+"education_level","marital_status","No level completed","Married",406,53,0.130541871921182
+"education_level","marital_status","No level completed","Previously married",181,26,0.143646408839779
+"education_level","marital_status","No level completed","Single",3515,425,0.120910384068279
+"education_level","marital_status","Primary","Living together",1264,165,0.130537974683544
+"education_level","marital_status","Primary","Married",576,94,0.163194444444444
+"education_level","marital_status","Primary","Previously married",150,14,0.0933333333333333
+"education_level","marital_status","Primary","Single",3596,451,0.125417130144605
+"education_level","marital_status","University","Living together",NA,NA,NA
+"education_level","marital_status","University","Married",136,11,0.0808823529411765
+"education_level","marital_status","University","Previously married",NA,NA,NA
+"education_level","marital_status","University","Single",400,89,0.2225
+"education_level","marital_status","Upper secondary","Living together",209,30,0.143540669856459
+"education_level","marital_status","Upper secondary","Married",333,40,0.12012012012012
+"education_level","marital_status","Upper secondary","Previously married",NA,NA,NA
+"education_level","marital_status","Upper secondary","Single",1759,452,0.256964184195566
+"education_level","education_track","Lower secondary","General education",1386,228,0.164502164502165
+"education_level","education_track","Lower secondary","TVET",445,56,0.125842696629213
+"education_level","education_track","No level completed","No level completed",5351,685,0.128013455428892
+"education_level","education_track","No level completed","TVET",306,37,0.120915032679739
+"education_level","education_track","Primary","General education",4672,608,0.13013698630137
+"education_level","education_track","Primary","TVET",914,116,0.12691466083151
+"education_level","education_track","University","General education",424,73,0.172169811320755
+"education_level","education_track","University","TVET",138,27,0.195652173913043
+"education_level","education_track","Upper secondary","General education",1650,390,0.236363636363636
+"education_level","education_track","Upper secondary","TVET",672,133,0.197916666666667
+"education_level","tvet_training","Lower secondary","No",1036,167,0.161196911196911
+"education_level","tvet_training","Lower secondary","Not stated",142,32,0.225352112676056
+"education_level","tvet_training","Lower secondary","Yes",653,85,0.130168453292496
+"education_level","tvet_training","No level completed","No",4974,629,0.126457579412947
+"education_level","tvet_training","No level completed","Not stated",84,8,0.0952380952380952
+"education_level","tvet_training","No level completed","Yes",599,85,0.141903171953255
+"education_level","tvet_training","Primary","No",3973,507,0.127611376793355
+"education_level","tvet_training","Primary","Not stated",196,27,0.137755102040816
+"education_level","tvet_training","Primary","Yes",1417,190,0.13408609738885
+"education_level","tvet_training","University","No",378,62,0.164021164021164
+"education_level","tvet_training","University","Not stated",NA,NA,NA
+"education_level","tvet_training","University","Yes",156,29,0.185897435897436
+"education_level","tvet_training","Upper secondary","No",1446,341,0.23582295988935
+"education_level","tvet_training","Upper secondary","Not stated",108,31,0.287037037037037
+"education_level","tvet_training","Upper secondary","Yes",768,151,0.196614583333333
+"education_level","household_relationship","Lower secondary","Brother or Sister",38,10,0.263157894736842
+"education_level","household_relationship","Lower secondary","Child (Son/daughter)",770,146,0.18961038961039
+"education_level","household_relationship","Lower secondary","Domestic worker",114,0,0
+"education_level","household_relationship","Lower secondary","Grand child",39,3,0.0769230769230769
+"education_level","household_relationship","Lower secondary","Household Head",402,27,0.0671641791044776
+"education_level","household_relationship","Lower secondary","Non relative",51,6,0.117647058823529
+"education_level","household_relationship","Lower secondary","Other",NA,NA,NA
+"education_level","household_relationship","Lower secondary","Other relative",NA,NA,NA
+"education_level","household_relationship","Lower secondary","Spouse (Wife/Husband)",372,84,0.225806451612903
+"education_level","household_relationship","No level completed","Brother or Sister",58,11,0.189655172413793
+"education_level","household_relationship","No level completed","Child (Son/daughter)",2421,356,0.147046674927716
+"education_level","household_relationship","No level completed","Domestic worker",378,0,0
+"education_level","household_relationship","No level completed","Grand child",176,29,0.164772727272727
+"education_level","household_relationship","No level completed","Household Head",1406,136,0.096728307254623
+"education_level","household_relationship","No level completed","Non relative",209,11,0.0526315789473684
+"education_level","household_relationship","No level completed","Other",44,3,0.0681818181818182
+"education_level","household_relationship","No level completed","Other relative",55,7,0.127272727272727
+"education_level","household_relationship","No level completed","Spouse (Wife/Husband)",910,169,0.185714285714286
+"education_level","household_relationship","Primary","Brother or Sister",71,11,0.154929577464789
+"education_level","household_relationship","Primary","Child (Son/daughter)",2378,387,0.162741799831791
+"education_level","household_relationship","Primary","Domestic worker",515,1,0.00194174757281553
+"education_level","household_relationship","Primary","Grand child",137,26,0.18978102189781
+"education_level","household_relationship","Primary","Household Head",1213,93,0.0766694146743611
+"education_level","household_relationship","Primary","Non relative",168,15,0.0892857142857143
+"education_level","household_relationship","Primary","Other",38,2,0.0526315789473684
+"education_level","household_relationship","Primary","Other relative",59,10,0.169491525423729
+"education_level","household_relationship","Primary","Spouse (Wife/Husband)",1007,179,0.177755710029791
+"education_level","household_relationship","University","Brother or Sister",NA,NA,NA
+"education_level","household_relationship","University","Child (Son/daughter)",220,75,0.340909090909091
+"education_level","household_relationship","University","Grand child",NA,NA,NA
+"education_level","household_relationship","University","Household Head",177,3,0.0169491525423729
+"education_level","household_relationship","University","Non relative",NA,NA,NA
+"education_level","household_relationship","University","Other",NA,NA,NA
+"education_level","household_relationship","University","Other relative",NA,NA,NA
+"education_level","household_relationship","University","Spouse (Wife/Husband)",97,10,0.103092783505155
+"education_level","household_relationship","Upper secondary","Brother or Sister",108,16,0.148148148148148
+"education_level","household_relationship","Upper secondary","Child (Son/daughter)",1083,350,0.323176361957525
+"education_level","household_relationship","Upper secondary","Domestic worker",NA,NA,NA
+"education_level","household_relationship","Upper secondary","Grand child",48,19,0.395833333333333
+"education_level","household_relationship","Upper secondary","Household Head",526,39,0.0741444866920152
+"education_level","household_relationship","Upper secondary","Non relative",96,19,0.197916666666667
+"education_level","household_relationship","Upper secondary","Other",32,8,0.25
+"education_level","household_relationship","Upper secondary","Other relative",61,13,0.213114754098361
+"education_level","household_relationship","Upper secondary","Spouse (Wife/Husband)",342,59,0.172514619883041
+"education_level","current_student","Lower secondary","No",1502,226,0.150466045272969
+"education_level","current_student","Lower secondary","Yes",329,58,0.17629179331307
+"education_level","current_student","No level completed","No",5535,706,0.127551942186089
+"education_level","current_student","No level completed","Yes",122,16,0.131147540983607
+"education_level","current_student","Primary","No",5270,682,0.129411764705882
+"education_level","current_student","Primary","Yes",316,42,0.132911392405063
+"education_level","current_student","University","No",466,81,0.17381974248927
+"education_level","current_student","University","Yes",96,19,0.197916666666667
+"education_level","current_student","Upper secondary","No",2012,434,0.215705765407555
+"education_level","current_student","Upper secondary","Yes",310,89,0.287096774193548
+"residence","sex","Rural","Female",4579,809,0.176676130159423
+"residence","sex","Rural","Male",5278,680,0.128836680560818
+"residence","sex","Urban","Female",3075,525,0.170731707317073
+"residence","sex","Urban","Male",3026,339,0.11202908129544
+"residence","age_group","Rural","16-19",2522,407,0.161379857256146
+"residence","age_group","Rural","20-24",3663,575,0.156975156975157
+"residence","age_group","Rural","25-30",3672,507,0.138071895424837
+"residence","age_group","Urban","16-19",1065,150,0.140845070422535
+"residence","age_group","Urban","20-24",2307,384,0.166449934980494
+"residence","age_group","Urban","25-30",2729,330,0.120923415170392
+"residence","education_level","Rural","Lower secondary",970,169,0.174226804123711
+"residence","education_level","Rural","No level completed",4206,573,0.13623395149786
+"residence","education_level","Rural","Primary",3666,506,0.138025095471904
+"residence","education_level","Rural","University",141,31,0.219858156028369
+"residence","education_level","Rural","Upper secondary",874,210,0.240274599542334
+"residence","education_level","Urban","Lower secondary",861,115,0.133565621370499
+"residence","education_level","Urban","No level completed",1451,149,0.102687801516196
+"residence","education_level","Urban","Primary",1920,218,0.113541666666667
+"residence","education_level","Urban","University",421,69,0.163895486935867
+"residence","education_level","Urban","Upper secondary",1448,313,0.216160220994475
+"residence","province","Rural","City of Kigali",246,28,0.113821138211382
+"residence","province","Rural","Eastern Province",2521,332,0.131693772312574
+"residence","province","Rural","Northern Province",1995,318,0.159398496240602
+"residence","province","Rural","Southern Province",2626,463,0.176313785224676
+"residence","province","Rural","Western Province",2469,348,0.140947752126367
+"residence","province","Urban","City of Kigali",2772,379,0.136724386724387
+"residence","province","Urban","Eastern Province",1114,153,0.137342908438061
+"residence","province","Urban","Northern Province",540,81,0.15
+"residence","province","Urban","Southern Province",674,95,0.140949554896142
+"residence","province","Urban","Western Province",1001,156,0.155844155844156
+"residence","marital_status","Rural","Living together",2377,338,0.142196045435423
+"residence","marital_status","Rural","Married",1076,152,0.141263940520446
+"residence","marital_status","Rural","Previously married",264,36,0.136363636363636
+"residence","marital_status","Rural","Single",6140,963,0.156840390879479
+"residence","marital_status","Urban","Living together",1049,149,0.142040038131554
+"residence","marital_status","Urban","Married",605,74,0.122314049586777
+"residence","marital_status","Urban","Previously married",116,10,0.0862068965517241
+"residence","marital_status","Urban","Single",4331,631,0.145693835142
+"residence","education_track","Rural","General education",4749,774,0.162981680353759
+"residence","education_track","Rural","No level completed",4025,547,0.135900621118012
+"residence","education_track","Rural","TVET",1083,168,0.155124653739612
+"residence","education_track","Urban","General education",3383,525,0.155187703221992
+"residence","education_track","Urban","No level completed",1326,138,0.104072398190045
+"residence","education_track","Urban","TVET",1392,201,0.144396551724138
+"residence","tvet_training","Rural","No",7897,1164,0.147397745979486
+"residence","tvet_training","Rural","Not stated",264,48,0.181818181818182
+"residence","tvet_training","Rural","Yes",1696,277,0.163325471698113
+"residence","tvet_training","Urban","No",3910,542,0.138618925831202
+"residence","tvet_training","Urban","Not stated",294,59,0.200680272108844
+"residence","tvet_training","Urban","Yes",1897,263,0.13863995782815
+"residence","household_relationship","Rural","Brother or Sister",74,10,0.135135135135135
+"residence","household_relationship","Rural","Child (Son/daughter)",5059,880,0.173947420438822
+"residence","household_relationship","Rural","Domestic worker",209,0,0
+"residence","household_relationship","Rural","Grand child",293,53,0.180887372013652
+"residence","household_relationship","Rural","Household Head",2066,194,0.0939012584704743
+"residence","household_relationship","Rural","Non relative",200,13,0.065
+"residence","household_relationship","Rural","Other",65,5,0.0769230769230769
+"residence","household_relationship","Rural","Other relative",77,11,0.142857142857143
+"residence","household_relationship","Rural","Spouse (Wife/Husband)",1814,323,0.17805953693495
+"residence","household_relationship","Urban","Brother or Sister",218,43,0.197247706422018
+"residence","household_relationship","Urban","Child (Son/daughter)",1813,434,0.239382239382239
+"residence","household_relationship","Urban","Domestic worker",824,1,0.00121359223300971
+"residence","household_relationship","Urban","Grand child",117,27,0.230769230769231
+"residence","household_relationship","Urban","Household Head",1658,104,0.0627261761158022
+"residence","household_relationship","Urban","Non relative",340,40,0.117647058823529
+"residence","household_relationship","Urban","Other",80,12,0.15
+"residence","household_relationship","Urban","Other relative",137,25,0.182481751824818
+"residence","household_relationship","Urban","Spouse (Wife/Husband)",914,178,0.194748358862144
+"residence","current_student","Rural","No",9162,1374,0.149967256057629
+"residence","current_student","Rural","Yes",695,115,0.165467625899281
+"residence","current_student","Urban","No",5623,755,0.134269962653388
+"residence","current_student","Urban","Yes",478,109,0.228033472803347
+"province","sex","City of Kigali","Female",1515,260,0.171617161716172
+"province","sex","City of Kigali","Male",1503,147,0.0978043912175649
+"province","sex","Eastern Province","Female",1786,293,0.164053751399776
+"province","sex","Eastern Province","Male",1849,192,0.103839913466739
+"province","sex","Northern Province","Female",1196,226,0.188963210702341
+"province","sex","Northern Province","Male",1339,173,0.129200896191187
+"province","sex","Southern Province","Female",1442,288,0.199722607489598
+"province","sex","Southern Province","Male",1858,270,0.145317545748116
+"province","sex","Western Province","Female",1715,267,0.155685131195335
+"province","sex","Western Province","Male",1755,237,0.135042735042735
+"province","age_group","City of Kigali","16-19",442,63,0.142533936651584
+"province","age_group","City of Kigali","20-24",1194,189,0.158291457286432
+"province","age_group","City of Kigali","25-30",1382,155,0.112156295224313
+"province","age_group","Eastern Province","16-19",852,104,0.122065727699531
+"province","age_group","Eastern Province","20-24",1384,209,0.151011560693642
+"province","age_group","Eastern Province","25-30",1399,172,0.122944960686204
+"province","age_group","Northern Province","16-19",574,99,0.172473867595819
+"province","age_group","Northern Province","20-24",964,155,0.160788381742739
+"province","age_group","Northern Province","25-30",997,145,0.14543630892678
+"province","age_group","Southern Province","16-19",892,162,0.181614349775785
+"province","age_group","Southern Province","20-24",1191,226,0.18975650713686
+"province","age_group","Southern Province","25-30",1217,170,0.139687756778965
+"province","age_group","Western Province","16-19",827,129,0.155985489721886
+"province","age_group","Western Province","20-24",1237,180,0.145513338722716
+"province","age_group","Western Province","25-30",1406,195,0.138691322901849
+"province","education_level","City of Kigali","Lower secondary",461,55,0.119305856832972
+"province","education_level","City of Kigali","No level completed",555,46,0.0828828828828829
+"province","education_level","City of Kigali","Primary",939,91,0.0969116080937167
+"province","education_level","City of Kigali","University",269,42,0.156133828996283
+"province","education_level","City of Kigali","Upper secondary",794,173,0.217884130982368
+"province","education_level","Eastern Province","Lower secondary",348,48,0.137931034482759
+"province","education_level","Eastern Province","No level completed",1524,189,0.124015748031496
+"province","education_level","Eastern Province","Primary",1245,138,0.110843373493976
+"province","education_level","Eastern Province","University",81,13,0.160493827160494
+"province","education_level","Eastern Province","Upper secondary",437,97,0.221967963386728
+"province","education_level","Northern Province","Lower secondary",332,59,0.177710843373494
+"province","education_level","Northern Province","No level completed",853,109,0.12778429073857
+"province","education_level","Northern Province","Primary",969,147,0.151702786377709
+"province","education_level","Northern Province","University",77,16,0.207792207792208
+"province","education_level","Northern Province","Upper secondary",304,68,0.223684210526316
+"province","education_level","Southern Province","Lower secondary",348,68,0.195402298850575
+"province","education_level","Southern Province","No level completed",1280,190,0.1484375
+"province","education_level","Southern Province","Primary",1211,189,0.15606936416185
+"province","education_level","Southern Province","University",57,7,0.12280701754386
+"province","education_level","Southern Province","Upper secondary",404,104,0.257425742574257
+"province","education_level","Western Province","Lower secondary",342,54,0.157894736842105
+"province","education_level","Western Province","No level completed",1445,188,0.130103806228374
+"province","education_level","Western Province","Primary",1222,159,0.130114566284779
+"province","education_level","Western Province","University",78,22,0.282051282051282
+"province","education_level","Western Province","Upper secondary",383,81,0.211488250652742
+"province","residence","City of Kigali","Rural",246,28,0.113821138211382
+"province","residence","City of Kigali","Urban",2772,379,0.136724386724387
+"province","residence","Eastern Province","Rural",2521,332,0.131693772312574
+"province","residence","Eastern Province","Urban",1114,153,0.137342908438061
+"province","residence","Northern Province","Rural",1995,318,0.159398496240602
+"province","residence","Northern Province","Urban",540,81,0.15
+"province","residence","Southern Province","Rural",2626,463,0.176313785224676
+"province","residence","Southern Province","Urban",674,95,0.140949554896142
+"province","residence","Western Province","Rural",2469,348,0.140947752126367
+"province","residence","Western Province","Urban",1001,156,0.155844155844156
+"province","marital_status","City of Kigali","Living together",470,70,0.148936170212766
+"province","marital_status","City of Kigali","Married",241,35,0.145228215767635
+"province","marital_status","City of Kigali","Previously married",42,2,0.0476190476190476
+"province","marital_status","City of Kigali","Single",2265,300,0.132450331125828
+"province","marital_status","Eastern Province","Living together",945,131,0.138624338624339
+"province","marital_status","Eastern Province","Married",327,40,0.122324159021407
+"province","marital_status","Eastern Province","Previously married",105,11,0.104761904761905
+"province","marital_status","Eastern Province","Single",2258,303,0.134189548272808
+"province","marital_status","Northern Province","Living together",638,102,0.15987460815047
+"province","marital_status","Northern Province","Married",304,41,0.134868421052632
+"province","marital_status","Northern Province","Previously married",58,7,0.120689655172414
+"province","marital_status","Northern Province","Single",1535,249,0.162214983713355
+"province","marital_status","Southern Province","Living together",612,103,0.168300653594771
+"province","marital_status","Southern Province","Married",318,41,0.128930817610063
+"province","marital_status","Southern Province","Previously married",84,12,0.142857142857143
+"province","marital_status","Southern Province","Single",2286,402,0.175853018372703
+"province","marital_status","Western Province","Living together",761,81,0.106438896189225
+"province","marital_status","Western Province","Married",491,69,0.140529531568228
+"province","marital_status","Western Province","Previously married",91,14,0.153846153846154
+"province","marital_status","Western Province","Single",2127,340,0.159849553361542
+"province","education_track","City of Kigali","General education",1670,244,0.146107784431138
+"province","education_track","City of Kigali","No level completed",494,44,0.0890688259109312
+"province","education_track","City of Kigali","TVET",854,119,0.139344262295082
+"province","education_track","Eastern Province","General education",1737,254,0.146229130685089
+"province","education_track","Eastern Province","No level completed",1433,181,0.126308443824145
+"province","education_track","Eastern Province","TVET",465,50,0.10752688172043
+"province","education_track","Northern Province","General education",1395,232,0.166308243727599
+"province","education_track","Northern Province","No level completed",819,103,0.125763125763126
+"province","education_track","Northern Province","TVET",321,64,0.199376947040498
+"province","education_track","Southern Province","General education",1649,306,0.185567010309278
+"province","education_track","Southern Province","No level completed",1224,180,0.147058823529412
+"province","education_track","Southern Province","TVET",427,72,0.168618266978923
+"province","education_track","Western Province","General education",1681,263,0.156454491374182
+"province","education_track","Western Province","No level completed",1381,177,0.128167994207096
+"province","education_track","Western Province","TVET",408,64,0.156862745098039
+"province","tvet_training","City of Kigali","No",1732,226,0.130484988452656
+"province","tvet_training","City of Kigali","Not stated",167,31,0.18562874251497
+"province","tvet_training","City of Kigali","Yes",1119,150,0.134048257372654
+"province","tvet_training","Eastern Province","No",2812,375,0.133357041251778
+"province","tvet_training","Eastern Province","Not stated",102,14,0.137254901960784
+"province","tvet_training","Eastern Province","Yes",721,96,0.133148404993065
+"province","tvet_training","Northern Province","No",1965,296,0.150636132315522
+"province","tvet_training","Northern Province","Not stated",85,20,0.235294117647059
+"province","tvet_training","Northern Province","Yes",485,83,0.171134020618557
+"province","tvet_training","Southern Province","No",2578,428,0.166020170674942
+"province","tvet_training","Southern Province","Not stated",77,15,0.194805194805195
+"province","tvet_training","Southern Province","Yes",645,115,0.178294573643411
+"province","tvet_training","Western Province","No",2720,381,0.140073529411765
+"province","tvet_training","Western Province","Not stated",127,27,0.21259842519685
+"province","tvet_training","Western Province","Yes",623,96,0.154093097913323
+"province","household_relationship","City of Kigali","Brother or Sister",142,29,0.204225352112676
+"province","household_relationship","City of Kigali","Child (Son/daughter)",705,178,0.252482269503546
+"province","household_relationship","City of Kigali","Domestic worker",470,1,0.00212765957446809
+"province","household_relationship","City of Kigali","Grand child",49,11,0.224489795918367
+"province","household_relationship","City of Kigali","Household Head",891,53,0.0594837261503928
+"province","household_relationship","City of Kigali","Non relative",240,26,0.108333333333333
+"province","household_relationship","City of Kigali","Other",36,5,0.138888888888889
+"province","household_relationship","City of Kigali","Other relative",82,16,0.195121951219512
+"province","household_relationship","City of Kigali","Spouse (Wife/Husband)",403,88,0.218362282878412
+"province","household_relationship","Eastern Province","Brother or Sister",44,6,0.136363636363636
+"province","household_relationship","Eastern Province","Child (Son/daughter)",1530,257,0.16797385620915
+"province","household_relationship","Eastern Province","Domestic worker",201,0,0
+"province","household_relationship","Eastern Province","Grand child",84,18,0.214285714285714
+"province","household_relationship","Eastern Province","Household Head",901,67,0.074361820199778
+"province","household_relationship","Eastern Province","Non relative",103,6,0.058252427184466
+"province","household_relationship","Eastern Province","Other",52,7,0.134615384615385
+"province","household_relationship","Eastern Province","Other relative",31,4,0.129032258064516
+"province","household_relationship","Eastern Province","Spouse (Wife/Husband)",689,120,0.174165457184325
+"province","household_relationship","Northern Province","Brother or Sister",42,5,0.119047619047619
+"province","household_relationship","Northern Province","Child (Son/daughter)",1196,221,0.184782608695652
+"province","household_relationship","Northern Province","Domestic worker",84,0,0
+"province","household_relationship","Northern Province","Grand child",72,11,0.152777777777778
+"province","household_relationship","Northern Province","Household Head",566,55,0.0971731448763251
+"province","household_relationship","Northern Province","Non relative",41,6,0.146341463414634
+"province","household_relationship","Northern Province","Other",NA,NA,NA
+"province","household_relationship","Northern Province","Other relative",NA,NA,NA
+"province","household_relationship","Northern Province","Spouse (Wife/Husband)",505,99,0.196039603960396
+"province","household_relationship","Southern Province","Brother or Sister",NA,NA,NA
+"province","household_relationship","Southern Province","Child (Son/daughter)",1721,362,0.21034282393957
+"province","household_relationship","Southern Province","Domestic worker",178,0,0
+"province","household_relationship","Southern Province","Grand child",98,18,0.183673469387755
+"province","household_relationship","Southern Province","Household Head",622,51,0.0819935691318328
+"province","household_relationship","Southern Province","Non relative",95,7,0.0736842105263158
+"province","household_relationship","Southern Province","Other",NA,NA,NA
+"province","household_relationship","Southern Province","Other relative",46,8,0.173913043478261
+"province","household_relationship","Southern Province","Spouse (Wife/Husband)",495,107,0.216161616161616
+"province","household_relationship","Western Province","Brother or Sister",41,10,0.24390243902439
+"province","household_relationship","Western Province","Child (Son/daughter)",1720,296,0.172093023255814
+"province","household_relationship","Western Province","Domestic worker",100,0,0
+"province","household_relationship","Western Province","Grand child",107,22,0.205607476635514
+"province","household_relationship","Western Province","Household Head",744,72,0.0967741935483871
+"province","household_relationship","Western Province","Non relative",61,8,0.131147540983607
+"province","household_relationship","Western Province","Other",NA,NA,NA
+"province","household_relationship","Western Province","Other relative",37,7,0.189189189189189
+"province","household_relationship","Western Province","Spouse (Wife/Husband)",636,87,0.136792452830189
+"province","current_student","City of Kigali","No",2771,350,0.126308191988452
+"province","current_student","City of Kigali","Yes",247,57,0.230769230769231
+"province","current_student","Eastern Province","No",3381,447,0.132209405501331
+"province","current_student","Eastern Province","Yes",254,38,0.149606299212598
+"province","current_student","Northern Province","No",2313,352,0.152183311716386
+"province","current_student","Northern Province","Yes",222,47,0.211711711711712
+"province","current_student","Southern Province","No",3065,515,0.168026101141925
+"province","current_student","Southern Province","Yes",235,43,0.182978723404255
+"province","current_student","Western Province","No",3255,465,0.142857142857143
+"province","current_student","Western Province","Yes",215,39,0.181395348837209
+"marital_status","sex","Living together","Female",1815,360,0.198347107438017
+"marital_status","sex","Living together","Male",1611,127,0.0788330229671012
+"marital_status","sex","Married","Female",991,155,0.156407669021191
+"marital_status","sex","Married","Male",690,71,0.102898550724638
+"marital_status","sex","Previously married","Female",313,41,0.130990415335463
+"marital_status","sex","Previously married","Male",67,5,0.0746268656716418
+"marital_status","sex","Single","Female",4535,778,0.171554575523705
+"marital_status","sex","Single","Male",5936,816,0.137466307277628
+"marital_status","age_group","Living together","16-19",96,25,0.260416666666667
+"marital_status","age_group","Living together","20-24",1137,169,0.148636763412489
+"marital_status","age_group","Living together","25-30",2193,293,0.133606931144551
+"marital_status","age_group","Married","16-19",NA,NA,NA
+"marital_status","age_group","Married","20-24",215,38,0.176744186046512
+"marital_status","age_group","Married","25-30",1465,187,0.127645051194539
+"marital_status","age_group","Previously married","16-19",NA,NA,NA
+"marital_status","age_group","Previously married","20-24",98,14,0.142857142857143
+"marital_status","age_group","Previously married","25-30",277,32,0.115523465703971
+"marital_status","age_group","Single","16-19",3485,531,0.152367288378766
+"marital_status","age_group","Single","20-24",4520,738,0.163274336283186
+"marital_status","age_group","Single","25-30",2466,325,0.131792376317924
+"marital_status","education_level","Living together","Lower secondary",375,74,0.197333333333333
+"marital_status","education_level","Living together","No level completed",1555,218,0.140192926045016
+"marital_status","education_level","Living together","Primary",1264,165,0.130537974683544
+"marital_status","education_level","Living together","University",NA,NA,NA
+"marital_status","education_level","Living together","Upper secondary",209,30,0.143540669856459
+"marital_status","education_level","Married","Lower secondary",230,28,0.121739130434783
+"marital_status","education_level","Married","No level completed",406,53,0.130541871921182
+"marital_status","education_level","Married","Primary",576,94,0.163194444444444
+"marital_status","education_level","Married","University",136,11,0.0808823529411765
+"marital_status","education_level","Married","Upper secondary",333,40,0.12012012012012
+"marital_status","education_level","Previously married","Lower secondary",NA,NA,NA
+"marital_status","education_level","Previously married","No level completed",181,26,0.143646408839779
+"marital_status","education_level","Previously married","Primary",150,14,0.0933333333333333
+"marital_status","education_level","Previously married","University",NA,NA,NA
+"marital_status","education_level","Previously married","Upper secondary",NA,NA,NA
+"marital_status","education_level","Single","Lower secondary",1201,177,0.147377185678601
+"marital_status","education_level","Single","No level completed",3515,425,0.120910384068279
+"marital_status","education_level","Single","Primary",3596,451,0.125417130144605
+"marital_status","education_level","Single","University",400,89,0.2225
+"marital_status","education_level","Single","Upper secondary",1759,452,0.256964184195566
+"marital_status","residence","Living together","Rural",2377,338,0.142196045435423
+"marital_status","residence","Living together","Urban",1049,149,0.142040038131554
+"marital_status","residence","Married","Rural",1076,152,0.141263940520446
+"marital_status","residence","Married","Urban",605,74,0.122314049586777
+"marital_status","residence","Previously married","Rural",264,36,0.136363636363636
+"marital_status","residence","Previously married","Urban",116,10,0.0862068965517241
+"marital_status","residence","Single","Rural",6140,963,0.156840390879479
+"marital_status","residence","Single","Urban",4331,631,0.145693835142
+"marital_status","province","Living together","City of Kigali",470,70,0.148936170212766
+"marital_status","province","Living together","Eastern Province",945,131,0.138624338624339
+"marital_status","province","Living together","Northern Province",638,102,0.15987460815047
+"marital_status","province","Living together","Southern Province",612,103,0.168300653594771
+"marital_status","province","Living together","Western Province",761,81,0.106438896189225
+"marital_status","province","Married","City of Kigali",241,35,0.145228215767635
+"marital_status","province","Married","Eastern Province",327,40,0.122324159021407
+"marital_status","province","Married","Northern Province",304,41,0.134868421052632
+"marital_status","province","Married","Southern Province",318,41,0.128930817610063
+"marital_status","province","Married","Western Province",491,69,0.140529531568228
+"marital_status","province","Previously married","City of Kigali",42,2,0.0476190476190476
+"marital_status","province","Previously married","Eastern Province",105,11,0.104761904761905
+"marital_status","province","Previously married","Northern Province",58,7,0.120689655172414
+"marital_status","province","Previously married","Southern Province",84,12,0.142857142857143
+"marital_status","province","Previously married","Western Province",91,14,0.153846153846154
+"marital_status","province","Single","City of Kigali",2265,300,0.132450331125828
+"marital_status","province","Single","Eastern Province",2258,303,0.134189548272808
+"marital_status","province","Single","Northern Province",1535,249,0.162214983713355
+"marital_status","province","Single","Southern Province",2286,402,0.175853018372703
+"marital_status","province","Single","Western Province",2127,340,0.159849553361542
+"marital_status","education_track","Living together","General education",1534,220,0.143415906127771
+"marital_status","education_track","Living together","No level completed",1457,208,0.142759094028826
+"marital_status","education_track","Living together","TVET",435,59,0.135632183908046
+"marital_status","education_track","Married","General education",940,130,0.138297872340426
+"marital_status","education_track","Married","No level completed",378,49,0.12962962962963
+"marital_status","education_track","Married","TVET",363,47,0.129476584022039
+"marital_status","education_track","Previously married","General education",153,18,0.117647058823529
+"marital_status","education_track","Previously married","No level completed",172,26,0.151162790697674
+"marital_status","education_track","Previously married","TVET",55,2,0.0363636363636364
+"marital_status","education_track","Single","General education",5505,931,0.169118982742961
+"marital_status","education_track","Single","No level completed",3344,402,0.120215311004785
+"marital_status","education_track","Single","TVET",1622,261,0.160912453760789
+"marital_status","tvet_training","Living together","No",2612,362,0.138591117917305
+"marital_status","tvet_training","Living together","Not stated",47,8,0.170212765957447
+"marital_status","tvet_training","Living together","Yes",767,117,0.152542372881356
+"marital_status","tvet_training","Married","No",1154,152,0.131715771230503
+"marital_status","tvet_training","Married","Not stated",NA,NA,NA
+"marital_status","tvet_training","Married","Yes",503,70,0.139165009940358
+"marital_status","tvet_training","Previously married","No",280,40,0.142857142857143
+"marital_status","tvet_training","Previously married","Not stated",NA,NA,NA
+"marital_status","tvet_training","Previously married","Yes",94,6,0.0638297872340425
+"marital_status","tvet_training","Single","No",7761,1152,0.148434480092772
+"marital_status","tvet_training","Single","Not stated",481,95,0.197505197505198
+"marital_status","tvet_training","Single","Yes",2229,347,0.155675190668461
+"marital_status","household_relationship","Living together","Brother or Sister",NA,NA,NA
+"marital_status","household_relationship","Living together","Child (Son/daughter)",NA,NA,NA
+"marital_status","household_relationship","Living together","Domestic worker",NA,NA,NA
+"marital_status","household_relationship","Living together","Grand child",NA,NA,NA
+"marital_status","household_relationship","Living together","Household Head",1619,135,0.083384805435454
+"marital_status","household_relationship","Living together","Non relative",NA,NA,NA
+"marital_status","household_relationship","Living together","Other",NA,NA,NA
+"marital_status","household_relationship","Living together","Other relative",NA,NA,NA
+"marital_status","household_relationship","Living together","Spouse (Wife/Husband)",1777,349,0.196398424310636
+"marital_status","household_relationship","Married","Child (Son/daughter)",NA,NA,NA
+"marital_status","household_relationship","Married","Domestic worker",NA,NA,NA
+"marital_status","household_relationship","Married","Grand child",NA,NA,NA
+"marital_status","household_relationship","Married","Household Head",700,69,0.0985714285714286
+"marital_status","household_relationship","Married","Non relative",NA,NA,NA
+"marital_status","household_relationship","Married","Other",NA,NA,NA
+"marital_status","household_relationship","Married","Other relative",NA,NA,NA
+"marital_status","household_relationship","Married","Spouse (Wife/Husband)",949,151,0.159114857744995
+"marital_status","household_relationship","Previously married","Brother or Sister",NA,NA,NA
+"marital_status","household_relationship","Previously married","Child (Son/daughter)",182,27,0.148351648351648
+"marital_status","household_relationship","Previously married","Domestic worker",NA,NA,NA
+"marital_status","household_relationship","Previously married","Grand child",NA,NA,NA
+"marital_status","household_relationship","Previously married","Household Head",178,17,0.0955056179775281
+"marital_status","household_relationship","Previously married","Non relative",NA,NA,NA
+"marital_status","household_relationship","Previously married","Spouse (Wife/Husband)",NA,NA,NA
+"marital_status","household_relationship","Single","Brother or Sister",284,52,0.183098591549296
+"marital_status","household_relationship","Single","Child (Son/daughter)",6670,1282,0.192203898050975
+"marital_status","household_relationship","Single","Domestic worker",1024,1,0.0009765625
+"marital_status","household_relationship","Single","Grand child",400,78,0.195
+"marital_status","household_relationship","Single","Household Head",1227,77,0.0627546862265689
+"marital_status","household_relationship","Single","Non relative",525,53,0.100952380952381
+"marital_status","household_relationship","Single","Other",132,15,0.113636363636364
+"marital_status","household_relationship","Single","Other relative",209,36,0.172248803827751
+"marital_status","current_student","Living together","No",3418,484,0.141603276770041
+"marital_status","current_student","Living together","Yes",NA,NA,NA
+"marital_status","current_student","Married","No",1640,224,0.136585365853659
+"marital_status","current_student","Married","Yes",41,2,0.0487804878048781
+"marital_status","current_student","Previously married","No",379,46,0.121372031662269
+"marital_status","current_student","Previously married","Yes",NA,NA,NA
+"marital_status","current_student","Single","No",9348,1375,0.147090286692341
+"marital_status","current_student","Single","Yes",1123,219,0.195013357079252
+"education_track","sex","General education","Female",4357,807,0.185219187514345
+"education_track","sex","General education","Male",3775,492,0.130331125827815
+"education_track","sex","No level completed","Female",2188,348,0.159049360146252
+"education_track","sex","No level completed","Male",3163,337,0.106544419854568
+"education_track","sex","TVET","Female",1109,179,0.161406672678088
+"education_track","sex","TVET","Male",1366,190,0.13909224011713
+"education_track","age_group","General education","16-19",1743,289,0.165806081468732
+"education_track","age_group","General education","20-24",3205,578,0.180343213728549
+"education_track","age_group","General education","25-30",3184,432,0.135678391959799
+"education_track","age_group","No level completed","16-19",1643,234,0.142422398052343
+"education_track","age_group","No level completed","20-24",1781,212,0.119034250421112
+"education_track","age_group","No level completed","25-30",1927,239,0.124026984950701
+"education_track","age_group","TVET","16-19",201,34,0.169154228855721
+"education_track","age_group","TVET","20-24",984,169,0.171747967479675
+"education_track","age_group","TVET","25-30",1290,166,0.128682170542636
+"education_track","education_level","General education","Lower secondary",1386,228,0.164502164502165
+"education_track","education_level","General education","Primary",4672,608,0.13013698630137
+"education_track","education_level","General education","University",424,73,0.172169811320755
+"education_track","education_level","General education","Upper secondary",1650,390,0.236363636363636
+"education_track","education_level","No level completed","No level completed",5351,685,0.128013455428892
+"education_track","education_level","TVET","Lower secondary",445,56,0.125842696629213
+"education_track","education_level","TVET","No level completed",306,37,0.120915032679739
+"education_track","education_level","TVET","Primary",914,116,0.12691466083151
+"education_track","education_level","TVET","University",138,27,0.195652173913043
+"education_track","education_level","TVET","Upper secondary",672,133,0.197916666666667
+"education_track","residence","General education","Rural",4749,774,0.162981680353759
+"education_track","residence","General education","Urban",3383,525,0.155187703221992
+"education_track","residence","No level completed","Rural",4025,547,0.135900621118012
+"education_track","residence","No level completed","Urban",1326,138,0.104072398190045
+"education_track","residence","TVET","Rural",1083,168,0.155124653739612
+"education_track","residence","TVET","Urban",1392,201,0.144396551724138
+"education_track","province","General education","City of Kigali",1670,244,0.146107784431138
+"education_track","province","General education","Eastern Province",1737,254,0.146229130685089
+"education_track","province","General education","Northern Province",1395,232,0.166308243727599
+"education_track","province","General education","Southern Province",1649,306,0.185567010309278
+"education_track","province","General education","Western Province",1681,263,0.156454491374182
+"education_track","province","No level completed","City of Kigali",494,44,0.0890688259109312
+"education_track","province","No level completed","Eastern Province",1433,181,0.126308443824145
+"education_track","province","No level completed","Northern Province",819,103,0.125763125763126
+"education_track","province","No level completed","Southern Province",1224,180,0.147058823529412
+"education_track","province","No level completed","Western Province",1381,177,0.128167994207096
+"education_track","province","TVET","City of Kigali",854,119,0.139344262295082
+"education_track","province","TVET","Eastern Province",465,50,0.10752688172043
+"education_track","province","TVET","Northern Province",321,64,0.199376947040498
+"education_track","province","TVET","Southern Province",427,72,0.168618266978923
+"education_track","province","TVET","Western Province",408,64,0.156862745098039
+"education_track","marital_status","General education","Living together",1534,220,0.143415906127771
+"education_track","marital_status","General education","Married",940,130,0.138297872340426
+"education_track","marital_status","General education","Previously married",153,18,0.117647058823529
+"education_track","marital_status","General education","Single",5505,931,0.169118982742961
+"education_track","marital_status","No level completed","Living together",1457,208,0.142759094028826
+"education_track","marital_status","No level completed","Married",378,49,0.12962962962963
+"education_track","marital_status","No level completed","Previously married",172,26,0.151162790697674
+"education_track","marital_status","No level completed","Single",3344,402,0.120215311004785
+"education_track","marital_status","TVET","Living together",435,59,0.135632183908046
+"education_track","marital_status","TVET","Married",363,47,0.129476584022039
+"education_track","marital_status","TVET","Previously married",55,2,0.0363636363636364
+"education_track","marital_status","TVET","Single",1622,261,0.160912453760789
+"education_track","tvet_training","General education","No",6833,1077,0.157617444753403
+"education_track","tvet_training","General education","Not stated",468,97,0.207264957264957
+"education_track","tvet_training","General education","Yes",831,125,0.150421179302046
+"education_track","tvet_training","No level completed","No",4974,629,0.126457579412947
+"education_track","tvet_training","No level completed","Not stated",84,8,0.0952380952380952
+"education_track","tvet_training","No level completed","Yes",293,48,0.16382252559727
+"education_track","tvet_training","TVET","Not stated",NA,NA,NA
+"education_track","tvet_training","TVET","Yes",2469,367,0.148643175374646
+"education_track","household_relationship","General education","Brother or Sister",176,33,0.1875
+"education_track","household_relationship","General education","Child (Son/daughter)",3607,771,0.213751039645134
+"education_track","household_relationship","General education","Domestic worker",597,0,0
+"education_track","household_relationship","General education","Grand child",194,42,0.216494845360825
+"education_track","household_relationship","General education","Household Head",1661,125,0.0752558699578567
+"education_track","household_relationship","General education","Non relative",242,29,0.119834710743802
+"education_track","household_relationship","General education","Other",74,10,0.135135135135135
+"education_track","household_relationship","General education","Other relative",122,24,0.19672131147541
+"education_track","household_relationship","General education","Spouse (Wife/Husband)",1459,265,0.181631254283756
+"education_track","household_relationship","No level completed","Brother or Sister",55,9,0.163636363636364
+"education_track","household_relationship","No level completed","Child (Son/daughter)",2316,338,0.14594127806563
+"education_track","household_relationship","No level completed","Domestic worker",361,0,0
+"education_track","household_relationship","No level completed","Grand child",172,29,0.168604651162791
+"education_track","household_relationship","No level completed","Household Head",1290,125,0.0968992248062016
+"education_track","household_relationship","No level completed","Non relative",196,11,0.0561224489795918
+"education_track","household_relationship","No level completed","Other",40,3,0.075
+"education_track","household_relationship","No level completed","Other relative",51,6,0.117647058823529
+"education_track","household_relationship","No level completed","Spouse (Wife/Husband)",870,164,0.188505747126437
+"education_track","household_relationship","TVET","Brother or Sister",61,11,0.180327868852459
+"education_track","household_relationship","TVET","Child (Son/daughter)",949,205,0.216016859852476
+"education_track","household_relationship","TVET","Domestic worker",75,1,0.0133333333333333
+"education_track","household_relationship","TVET","Grand child",44,9,0.204545454545455
+"education_track","household_relationship","TVET","Household Head",773,48,0.0620957309184994
+"education_track","household_relationship","TVET","Non relative",102,13,0.127450980392157
+"education_track","household_relationship","TVET","Other",31,4,0.129032258064516
+"education_track","household_relationship","TVET","Other relative",41,6,0.146341463414634
+"education_track","household_relationship","TVET","Spouse (Wife/Husband)",399,72,0.180451127819549
+"education_track","current_student","General education","No",7134,1103,0.154611718530978
+"education_track","current_student","General education","Yes",998,196,0.196392785571142
+"education_track","current_student","No level completed","No",5229,669,0.12794033275961
+"education_track","current_student","No level completed","Yes",122,16,0.131147540983607
+"education_track","current_student","TVET","No",2422,357,0.147398843930636
+"education_track","current_student","TVET","Yes",53,12,0.226415094339623
+"tvet_training","sex","No","Female",5698,986,0.173043173043173
+"tvet_training","sex","No","Male",6109,720,0.117858896709772
+"tvet_training","sex","Not stated","Female",237,55,0.232067510548523
+"tvet_training","sex","Not stated","Male",321,52,0.161993769470405
+"tvet_training","sex","Yes","Female",1719,293,0.170447934845841
+"tvet_training","sex","Yes","Male",1874,247,0.131803628601921
+"tvet_training","age_group","No","16-19",3082,466,0.151200519143413
+"tvet_training","age_group","No","20-24",4287,655,0.152787497084208
+"tvet_training","age_group","No","25-30",4438,585,0.13181613339342
+"tvet_training","age_group","Not stated","16-19",162,24,0.148148148148148
+"tvet_training","age_group","Not stated","20-24",246,66,0.268292682926829
+"tvet_training","age_group","Not stated","25-30",150,17,0.113333333333333
+"tvet_training","age_group","Yes","16-19",343,67,0.19533527696793
+"tvet_training","age_group","Yes","20-24",1437,238,0.16562282533055
+"tvet_training","age_group","Yes","25-30",1813,235,0.129619415333701
+"tvet_training","education_level","No","Lower secondary",1036,167,0.161196911196911
+"tvet_training","education_level","No","No level completed",4974,629,0.126457579412947
+"tvet_training","education_level","No","Primary",3973,507,0.127611376793355
+"tvet_training","education_level","No","University",378,62,0.164021164021164
+"tvet_training","education_level","No","Upper secondary",1446,341,0.23582295988935
+"tvet_training","education_level","Not stated","Lower secondary",142,32,0.225352112676056
+"tvet_training","education_level","Not stated","No level completed",84,8,0.0952380952380952
+"tvet_training","education_level","Not stated","Primary",196,27,0.137755102040816
+"tvet_training","education_level","Not stated","University",NA,NA,NA
+"tvet_training","education_level","Not stated","Upper secondary",108,31,0.287037037037037
+"tvet_training","education_level","Yes","Lower secondary",653,85,0.130168453292496
+"tvet_training","education_level","Yes","No level completed",599,85,0.141903171953255
+"tvet_training","education_level","Yes","Primary",1417,190,0.13408609738885
+"tvet_training","education_level","Yes","University",156,29,0.185897435897436
+"tvet_training","education_level","Yes","Upper secondary",768,151,0.196614583333333
+"tvet_training","residence","No","Rural",7897,1164,0.147397745979486
+"tvet_training","residence","No","Urban",3910,542,0.138618925831202
+"tvet_training","residence","Not stated","Rural",264,48,0.181818181818182
+"tvet_training","residence","Not stated","Urban",294,59,0.200680272108844
+"tvet_training","residence","Yes","Rural",1696,277,0.163325471698113
+"tvet_training","residence","Yes","Urban",1897,263,0.13863995782815
+"tvet_training","province","No","City of Kigali",1732,226,0.130484988452656
+"tvet_training","province","No","Eastern Province",2812,375,0.133357041251778
+"tvet_training","province","No","Northern Province",1965,296,0.150636132315522
+"tvet_training","province","No","Southern Province",2578,428,0.166020170674942
+"tvet_training","province","No","Western Province",2720,381,0.140073529411765
+"tvet_training","province","Not stated","City of Kigali",167,31,0.18562874251497
+"tvet_training","province","Not stated","Eastern Province",102,14,0.137254901960784
+"tvet_training","province","Not stated","Northern Province",85,20,0.235294117647059
+"tvet_training","province","Not stated","Southern Province",77,15,0.194805194805195
+"tvet_training","province","Not stated","Western Province",127,27,0.21259842519685
+"tvet_training","province","Yes","City of Kigali",1119,150,0.134048257372654
+"tvet_training","province","Yes","Eastern Province",721,96,0.133148404993065
+"tvet_training","province","Yes","Northern Province",485,83,0.171134020618557
+"tvet_training","province","Yes","Southern Province",645,115,0.178294573643411
+"tvet_training","province","Yes","Western Province",623,96,0.154093097913323
+"tvet_training","marital_status","No","Living together",2612,362,0.138591117917305
+"tvet_training","marital_status","No","Married",1154,152,0.131715771230503
+"tvet_training","marital_status","No","Previously married",280,40,0.142857142857143
+"tvet_training","marital_status","No","Single",7761,1152,0.148434480092772
+"tvet_training","marital_status","Not stated","Living together",47,8,0.170212765957447
+"tvet_training","marital_status","Not stated","Married",NA,NA,NA
+"tvet_training","marital_status","Not stated","Previously married",NA,NA,NA
+"tvet_training","marital_status","Not stated","Single",481,95,0.197505197505198
+"tvet_training","marital_status","Yes","Living together",767,117,0.152542372881356
+"tvet_training","marital_status","Yes","Married",503,70,0.139165009940358
+"tvet_training","marital_status","Yes","Previously married",94,6,0.0638297872340425
+"tvet_training","marital_status","Yes","Single",2229,347,0.155675190668461
+"tvet_training","education_track","No","General education",6833,1077,0.157617444753403
+"tvet_training","education_track","No","No level completed",4974,629,0.126457579412947
+"tvet_training","education_track","Not stated","General education",468,97,0.207264957264957
+"tvet_training","education_track","Not stated","No level completed",84,8,0.0952380952380952
+"tvet_training","education_track","Not stated","TVET",NA,NA,NA
+"tvet_training","education_track","Yes","General education",831,125,0.150421179302046
+"tvet_training","education_track","Yes","No level completed",293,48,0.16382252559727
+"tvet_training","education_track","Yes","TVET",2469,367,0.148643175374646
+"tvet_training","household_relationship","No","Brother or Sister",192,33,0.171875
+"tvet_training","household_relationship","No","Child (Son/daughter)",5244,973,0.185545385202136
+"tvet_training","household_relationship","No","Domestic worker",878,0,0
+"tvet_training","household_relationship","No","Grand child",312,62,0.198717948717949
+"tvet_training","household_relationship","No","Household Head",2516,206,0.0818759936406995
+"tvet_training","household_relationship","No","Non relative",384,30,0.078125
+"tvet_training","household_relationship","No","Other",94,10,0.106382978723404
+"tvet_training","household_relationship","No","Other relative",146,23,0.157534246575342
+"tvet_training","household_relationship","No","Spouse (Wife/Husband)",2041,369,0.180793728564429
+"tvet_training","household_relationship","Not stated","Brother or Sister",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Child (Son/daughter)",330,69,0.209090909090909
+"tvet_training","household_relationship","Not stated","Domestic worker",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Grand child",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Household Head",105,10,0.0952380952380952
+"tvet_training","household_relationship","Not stated","Non relative",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Other",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Other relative",NA,NA,NA
+"tvet_training","household_relationship","Not stated","Spouse (Wife/Husband)",NA,NA,NA
+"tvet_training","household_relationship","Yes","Brother or Sister",87,16,0.183908045977011
+"tvet_training","household_relationship","Yes","Child (Son/daughter)",1298,272,0.209553158705701
+"tvet_training","household_relationship","Yes","Domestic worker",136,1,0.00735294117647059
+"tvet_training","household_relationship","Yes","Grand child",75,14,0.186666666666667
+"tvet_training","household_relationship","Yes","Household Head",1103,82,0.0743427017225748
+"tvet_training","household_relationship","Yes","Non relative",137,18,0.131386861313869
+"tvet_training","household_relationship","Yes","Other",38,5,0.131578947368421
+"tvet_training","household_relationship","Yes","Other relative",59,8,0.135593220338983
+"tvet_training","household_relationship","Yes","Spouse (Wife/Husband)",660,124,0.187878787878788
+"tvet_training","current_student","No","No",10848,1538,0.141777286135693
+"tvet_training","current_student","No","Yes",959,168,0.175182481751825
+"tvet_training","current_student","Not stated","No",423,67,0.15839243498818
+"tvet_training","current_student","Not stated","Yes",135,40,0.296296296296296
+"tvet_training","current_student","Yes","No",3514,524,0.14911781445646
+"tvet_training","current_student","Yes","Yes",79,16,0.20253164556962
+"household_relationship","sex","Brother or Sister","Female",123,30,0.24390243902439
+"household_relationship","sex","Brother or Sister","Male",169,23,0.136094674556213
+"household_relationship","sex","Child (Son/daughter)","Female",3026,642,0.212161269001983
+"household_relationship","sex","Child (Son/daughter)","Male",3846,672,0.174726989079563
+"household_relationship","sex","Domestic worker","Female",729,1,0.00137174211248285
+"household_relationship","sex","Domestic worker","Male",304,0,0
+"household_relationship","sex","Grand child","Female",170,42,0.247058823529412
+"household_relationship","sex","Grand child","Male",240,38,0.158333333333333
+"household_relationship","sex","Household Head","Female",610,71,0.116393442622951
+"household_relationship","sex","Household Head","Male",3114,227,0.0728965960179833
+"household_relationship","sex","Non relative","Female",135,23,0.17037037037037
+"household_relationship","sex","Non relative","Male",405,30,0.0740740740740741
+"household_relationship","sex","Other","Female",84,8,0.0952380952380952
+"household_relationship","sex","Other","Male",61,9,0.147540983606557
+"household_relationship","sex","Other relative","Female",86,18,0.209302325581395
+"household_relationship","sex","Other relative","Male",128,18,0.140625
+"household_relationship","sex","Spouse (Wife/Husband)","Female",2691,499,0.185432924563359
+"household_relationship","sex","Spouse (Wife/Husband)","Male",37,2,0.0540540540540541
+"household_relationship","age_group","Brother or Sister","16-19",50,7,0.14
+"household_relationship","age_group","Brother or Sister","20-24",141,30,0.212765957446809
+"household_relationship","age_group","Brother or Sister","25-30",101,16,0.158415841584158
+"household_relationship","age_group","Child (Son/daughter)","16-19",2479,453,0.18273497377975
+"household_relationship","age_group","Child (Son/daughter)","20-24",2994,611,0.204074816299265
+"household_relationship","age_group","Child (Son/daughter)","25-30",1399,250,0.178699070764832
+"household_relationship","age_group","Domestic worker","16-19",460,0,0
+"household_relationship","age_group","Domestic worker","20-24",436,1,0.00229357798165138
+"household_relationship","age_group","Domestic worker","25-30",137,0,0
+"household_relationship","age_group","Grand child","16-19",196,41,0.209183673469388
+"household_relationship","age_group","Grand child","20-24",156,30,0.192307692307692
+"household_relationship","age_group","Grand child","25-30",58,9,0.155172413793103
+"household_relationship","age_group","Household Head","16-19",101,7,0.0693069306930693
+"household_relationship","age_group","Household Head","20-24",999,63,0.0630630630630631
+"household_relationship","age_group","Household Head","25-30",2624,228,0.086890243902439
+"household_relationship","age_group","Non relative","16-19",134,13,0.0970149253731343
+"household_relationship","age_group","Non relative","20-24",257,29,0.11284046692607
+"household_relationship","age_group","Non relative","25-30",149,11,0.0738255033557047
+"household_relationship","age_group","Other","16-19",34,5,0.147058823529412
+"household_relationship","age_group","Other","20-24",55,4,0.0727272727272727
+"household_relationship","age_group","Other","25-30",56,8,0.142857142857143
+"household_relationship","age_group","Other relative","16-19",55,9,0.163636363636364
+"household_relationship","age_group","Other relative","20-24",99,20,0.202020202020202
+"household_relationship","age_group","Other relative","25-30",60,7,0.116666666666667
+"household_relationship","age_group","Spouse (Wife/Husband)","16-19",78,22,0.282051282051282
+"household_relationship","age_group","Spouse (Wife/Husband)","20-24",833,171,0.205282112845138
+"household_relationship","age_group","Spouse (Wife/Husband)","25-30",1817,308,0.169510181618052
+"household_relationship","education_level","Brother or Sister","Lower secondary",38,10,0.263157894736842
+"household_relationship","education_level","Brother or Sister","No level completed",58,11,0.189655172413793
+"household_relationship","education_level","Brother or Sister","Primary",71,11,0.154929577464789
+"household_relationship","education_level","Brother or Sister","University",NA,NA,NA
+"household_relationship","education_level","Brother or Sister","Upper secondary",108,16,0.148148148148148
+"household_relationship","education_level","Child (Son/daughter)","Lower secondary",770,146,0.18961038961039
+"household_relationship","education_level","Child (Son/daughter)","No level completed",2421,356,0.147046674927716
+"household_relationship","education_level","Child (Son/daughter)","Primary",2378,387,0.162741799831791
+"household_relationship","education_level","Child (Son/daughter)","University",220,75,0.340909090909091
+"household_relationship","education_level","Child (Son/daughter)","Upper secondary",1083,350,0.323176361957525
+"household_relationship","education_level","Domestic worker","Lower secondary",114,0,0
+"household_relationship","education_level","Domestic worker","No level completed",378,0,0
+"household_relationship","education_level","Domestic worker","Primary",515,1,0.00194174757281553
+"household_relationship","education_level","Domestic worker","Upper secondary",NA,NA,NA
+"household_relationship","education_level","Grand child","Lower secondary",39,3,0.0769230769230769
+"household_relationship","education_level","Grand child","No level completed",176,29,0.164772727272727
+"household_relationship","education_level","Grand child","Primary",137,26,0.18978102189781
+"household_relationship","education_level","Grand child","University",NA,NA,NA
+"household_relationship","education_level","Grand child","Upper secondary",48,19,0.395833333333333
+"household_relationship","education_level","Household Head","Lower secondary",402,27,0.0671641791044776
+"household_relationship","education_level","Household Head","No level completed",1406,136,0.096728307254623
+"household_relationship","education_level","Household Head","Primary",1213,93,0.0766694146743611
+"household_relationship","education_level","Household Head","University",177,3,0.0169491525423729
+"household_relationship","education_level","Household Head","Upper secondary",526,39,0.0741444866920152
+"household_relationship","education_level","Non relative","Lower secondary",51,6,0.117647058823529
+"household_relationship","education_level","Non relative","No level completed",209,11,0.0526315789473684
+"household_relationship","education_level","Non relative","Primary",168,15,0.0892857142857143
+"household_relationship","education_level","Non relative","University",NA,NA,NA
+"household_relationship","education_level","Non relative","Upper secondary",96,19,0.197916666666667
+"household_relationship","education_level","Other","Lower secondary",NA,NA,NA
+"household_relationship","education_level","Other","No level completed",44,3,0.0681818181818182
+"household_relationship","education_level","Other","Primary",38,2,0.0526315789473684
+"household_relationship","education_level","Other","University",NA,NA,NA
+"household_relationship","education_level","Other","Upper secondary",32,8,0.25
+"household_relationship","education_level","Other relative","Lower secondary",NA,NA,NA
+"household_relationship","education_level","Other relative","No level completed",55,7,0.127272727272727
+"household_relationship","education_level","Other relative","Primary",59,10,0.169491525423729
+"household_relationship","education_level","Other relative","University",NA,NA,NA
+"household_relationship","education_level","Other relative","Upper secondary",61,13,0.213114754098361
+"household_relationship","education_level","Spouse (Wife/Husband)","Lower secondary",372,84,0.225806451612903
+"household_relationship","education_level","Spouse (Wife/Husband)","No level completed",910,169,0.185714285714286
+"household_relationship","education_level","Spouse (Wife/Husband)","Primary",1007,179,0.177755710029791
+"household_relationship","education_level","Spouse (Wife/Husband)","University",97,10,0.103092783505155
+"household_relationship","education_level","Spouse (Wife/Husband)","Upper secondary",342,59,0.172514619883041
+"household_relationship","residence","Brother or Sister","Rural",74,10,0.135135135135135
+"household_relationship","residence","Brother or Sister","Urban",218,43,0.197247706422018
+"household_relationship","residence","Child (Son/daughter)","Rural",5059,880,0.173947420438822
+"household_relationship","residence","Child (Son/daughter)","Urban",1813,434,0.239382239382239
+"household_relationship","residence","Domestic worker","Rural",209,0,0
+"household_relationship","residence","Domestic worker","Urban",824,1,0.00121359223300971
+"household_relationship","residence","Grand child","Rural",293,53,0.180887372013652
+"household_relationship","residence","Grand child","Urban",117,27,0.230769230769231
+"household_relationship","residence","Household Head","Rural",2066,194,0.0939012584704743
+"household_relationship","residence","Household Head","Urban",1658,104,0.0627261761158022
+"household_relationship","residence","Non relative","Rural",200,13,0.065
+"household_relationship","residence","Non relative","Urban",340,40,0.117647058823529
+"household_relationship","residence","Other","Rural",65,5,0.0769230769230769
+"household_relationship","residence","Other","Urban",80,12,0.15
+"household_relationship","residence","Other relative","Rural",77,11,0.142857142857143
+"household_relationship","residence","Other relative","Urban",137,25,0.182481751824818
+"household_relationship","residence","Spouse (Wife/Husband)","Rural",1814,323,0.17805953693495
+"household_relationship","residence","Spouse (Wife/Husband)","Urban",914,178,0.194748358862144
+"household_relationship","province","Brother or Sister","City of Kigali",142,29,0.204225352112676
+"household_relationship","province","Brother or Sister","Eastern Province",44,6,0.136363636363636
+"household_relationship","province","Brother or Sister","Northern Province",42,5,0.119047619047619
+"household_relationship","province","Brother or Sister","Southern Province",NA,NA,NA
+"household_relationship","province","Brother or Sister","Western Province",41,10,0.24390243902439
+"household_relationship","province","Child (Son/daughter)","City of Kigali",705,178,0.252482269503546
+"household_relationship","province","Child (Son/daughter)","Eastern Province",1530,257,0.16797385620915
+"household_relationship","province","Child (Son/daughter)","Northern Province",1196,221,0.184782608695652
+"household_relationship","province","Child (Son/daughter)","Southern Province",1721,362,0.21034282393957
+"household_relationship","province","Child (Son/daughter)","Western Province",1720,296,0.172093023255814
+"household_relationship","province","Domestic worker","City of Kigali",470,1,0.00212765957446809
+"household_relationship","province","Domestic worker","Eastern Province",201,0,0
+"household_relationship","province","Domestic worker","Northern Province",84,0,0
+"household_relationship","province","Domestic worker","Southern Province",178,0,0
+"household_relationship","province","Domestic worker","Western Province",100,0,0
+"household_relationship","province","Grand child","City of Kigali",49,11,0.224489795918367
+"household_relationship","province","Grand child","Eastern Province",84,18,0.214285714285714
+"household_relationship","province","Grand child","Northern Province",72,11,0.152777777777778
+"household_relationship","province","Grand child","Southern Province",98,18,0.183673469387755
+"household_relationship","province","Grand child","Western Province",107,22,0.205607476635514
+"household_relationship","province","Household Head","City of Kigali",891,53,0.0594837261503928
+"household_relationship","province","Household Head","Eastern Province",901,67,0.074361820199778
+"household_relationship","province","Household Head","Northern Province",566,55,0.0971731448763251
+"household_relationship","province","Household Head","Southern Province",622,51,0.0819935691318328
+"household_relationship","province","Household Head","Western Province",744,72,0.0967741935483871
+"household_relationship","province","Non relative","City of Kigali",240,26,0.108333333333333
+"household_relationship","province","Non relative","Eastern Province",103,6,0.058252427184466
+"household_relationship","province","Non relative","Northern Province",41,6,0.146341463414634
+"household_relationship","province","Non relative","Southern Province",95,7,0.0736842105263158
+"household_relationship","province","Non relative","Western Province",61,8,0.131147540983607
+"household_relationship","province","Other","City of Kigali",36,5,0.138888888888889
+"household_relationship","province","Other","Eastern Province",52,7,0.134615384615385
+"household_relationship","province","Other","Northern Province",NA,NA,NA
+"household_relationship","province","Other","Southern Province",NA,NA,NA
+"household_relationship","province","Other","Western Province",NA,NA,NA
+"household_relationship","province","Other relative","City of Kigali",82,16,0.195121951219512
+"household_relationship","province","Other relative","Eastern Province",31,4,0.129032258064516
+"household_relationship","province","Other relative","Northern Province",NA,NA,NA
+"household_relationship","province","Other relative","Southern Province",46,8,0.173913043478261
+"household_relationship","province","Other relative","Western Province",37,7,0.189189189189189
+"household_relationship","province","Spouse (Wife/Husband)","City of Kigali",403,88,0.218362282878412
+"household_relationship","province","Spouse (Wife/Husband)","Eastern Province",689,120,0.174165457184325
+"household_relationship","province","Spouse (Wife/Husband)","Northern Province",505,99,0.196039603960396
+"household_relationship","province","Spouse (Wife/Husband)","Southern Province",495,107,0.216161616161616
+"household_relationship","province","Spouse (Wife/Husband)","Western Province",636,87,0.136792452830189
+"household_relationship","marital_status","Brother or Sister","Living together",NA,NA,NA
+"household_relationship","marital_status","Brother or Sister","Previously married",NA,NA,NA
+"household_relationship","marital_status","Brother or Sister","Single",284,52,0.183098591549296
+"household_relationship","marital_status","Child (Son/daughter)","Living together",NA,NA,NA
+"household_relationship","marital_status","Child (Son/daughter)","Married",NA,NA,NA
+"household_relationship","marital_status","Child (Son/daughter)","Previously married",182,27,0.148351648351648
+"household_relationship","marital_status","Child (Son/daughter)","Single",6670,1282,0.192203898050975
+"household_relationship","marital_status","Domestic worker","Living together",NA,NA,NA
+"household_relationship","marital_status","Domestic worker","Married",NA,NA,NA
+"household_relationship","marital_status","Domestic worker","Previously married",NA,NA,NA
+"household_relationship","marital_status","Domestic worker","Single",1024,1,0.0009765625
+"household_relationship","marital_status","Grand child","Living together",NA,NA,NA
+"household_relationship","marital_status","Grand child","Married",NA,NA,NA
+"household_relationship","marital_status","Grand child","Previously married",NA,NA,NA
+"household_relationship","marital_status","Grand child","Single",400,78,0.195
+"household_relationship","marital_status","Household Head","Living together",1619,135,0.083384805435454
+"household_relationship","marital_status","Household Head","Married",700,69,0.0985714285714286
+"household_relationship","marital_status","Household Head","Previously married",178,17,0.0955056179775281
+"household_relationship","marital_status","Household Head","Single",1227,77,0.0627546862265689
+"household_relationship","marital_status","Non relative","Living together",NA,NA,NA
+"household_relationship","marital_status","Non relative","Married",NA,NA,NA
+"household_relationship","marital_status","Non relative","Previously married",NA,NA,NA
+"household_relationship","marital_status","Non relative","Single",525,53,0.100952380952381
+"household_relationship","marital_status","Other","Living together",NA,NA,NA
+"household_relationship","marital_status","Other","Married",NA,NA,NA
+"household_relationship","marital_status","Other","Single",132,15,0.113636363636364
+"household_relationship","marital_status","Other relative","Living together",NA,NA,NA
+"household_relationship","marital_status","Other relative","Married",NA,NA,NA
+"household_relationship","marital_status","Other relative","Single",209,36,0.172248803827751
+"household_relationship","marital_status","Spouse (Wife/Husband)","Living together",1777,349,0.196398424310636
+"household_relationship","marital_status","Spouse (Wife/Husband)","Married",949,151,0.159114857744995
+"household_relationship","marital_status","Spouse (Wife/Husband)","Previously married",NA,NA,NA
+"household_relationship","education_track","Brother or Sister","General education",176,33,0.1875
+"household_relationship","education_track","Brother or Sister","No level completed",55,9,0.163636363636364
+"household_relationship","education_track","Brother or Sister","TVET",61,11,0.180327868852459
+"household_relationship","education_track","Child (Son/daughter)","General education",3607,771,0.213751039645134
+"household_relationship","education_track","Child (Son/daughter)","No level completed",2316,338,0.14594127806563
+"household_relationship","education_track","Child (Son/daughter)","TVET",949,205,0.216016859852476
+"household_relationship","education_track","Domestic worker","General education",597,0,0
+"household_relationship","education_track","Domestic worker","No level completed",361,0,0
+"household_relationship","education_track","Domestic worker","TVET",75,1,0.0133333333333333
+"household_relationship","education_track","Grand child","General education",194,42,0.216494845360825
+"household_relationship","education_track","Grand child","No level completed",172,29,0.168604651162791
+"household_relationship","education_track","Grand child","TVET",44,9,0.204545454545455
+"household_relationship","education_track","Household Head","General education",1661,125,0.0752558699578567
+"household_relationship","education_track","Household Head","No level completed",1290,125,0.0968992248062016
+"household_relationship","education_track","Household Head","TVET",773,48,0.0620957309184994
+"household_relationship","education_track","Non relative","General education",242,29,0.119834710743802
+"household_relationship","education_track","Non relative","No level completed",196,11,0.0561224489795918
+"household_relationship","education_track","Non relative","TVET",102,13,0.127450980392157
+"household_relationship","education_track","Other","General education",74,10,0.135135135135135
+"household_relationship","education_track","Other","No level completed",40,3,0.075
+"household_relationship","education_track","Other","TVET",31,4,0.129032258064516
+"household_relationship","education_track","Other relative","General education",122,24,0.19672131147541
+"household_relationship","education_track","Other relative","No level completed",51,6,0.117647058823529
+"household_relationship","education_track","Other relative","TVET",41,6,0.146341463414634
+"household_relationship","education_track","Spouse (Wife/Husband)","General education",1459,265,0.181631254283756
+"household_relationship","education_track","Spouse (Wife/Husband)","No level completed",870,164,0.188505747126437
+"household_relationship","education_track","Spouse (Wife/Husband)","TVET",399,72,0.180451127819549
+"household_relationship","tvet_training","Brother or Sister","No",192,33,0.171875
+"household_relationship","tvet_training","Brother or Sister","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Brother or Sister","Yes",87,16,0.183908045977011
+"household_relationship","tvet_training","Child (Son/daughter)","No",5244,973,0.185545385202136
+"household_relationship","tvet_training","Child (Son/daughter)","Not stated",330,69,0.209090909090909
+"household_relationship","tvet_training","Child (Son/daughter)","Yes",1298,272,0.209553158705701
+"household_relationship","tvet_training","Domestic worker","No",878,0,0
+"household_relationship","tvet_training","Domestic worker","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Domestic worker","Yes",136,1,0.00735294117647059
+"household_relationship","tvet_training","Grand child","No",312,62,0.198717948717949
+"household_relationship","tvet_training","Grand child","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Grand child","Yes",75,14,0.186666666666667
+"household_relationship","tvet_training","Household Head","No",2516,206,0.0818759936406995
+"household_relationship","tvet_training","Household Head","Not stated",105,10,0.0952380952380952
+"household_relationship","tvet_training","Household Head","Yes",1103,82,0.0743427017225748
+"household_relationship","tvet_training","Non relative","No",384,30,0.078125
+"household_relationship","tvet_training","Non relative","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Non relative","Yes",137,18,0.131386861313869
+"household_relationship","tvet_training","Other","No",94,10,0.106382978723404
+"household_relationship","tvet_training","Other","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Other","Yes",38,5,0.131578947368421
+"household_relationship","tvet_training","Other relative","No",146,23,0.157534246575342
+"household_relationship","tvet_training","Other relative","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Other relative","Yes",59,8,0.135593220338983
+"household_relationship","tvet_training","Spouse (Wife/Husband)","No",2041,369,0.180793728564429
+"household_relationship","tvet_training","Spouse (Wife/Husband)","Not stated",NA,NA,NA
+"household_relationship","tvet_training","Spouse (Wife/Husband)","Yes",660,124,0.187878787878788
+"household_relationship","current_student","Brother or Sister","No",270,46,0.17037037037037
+"household_relationship","current_student","Brother or Sister","Yes",NA,NA,NA
+"household_relationship","current_student","Child (Son/daughter)","No",5990,1142,0.190651085141903
+"household_relationship","current_student","Child (Son/daughter)","Yes",882,172,0.195011337868481
+"household_relationship","current_student","Domestic worker","No",1032,1,0.000968992248062015
+"household_relationship","current_student","Domestic worker","Yes",NA,NA,NA
+"household_relationship","current_student","Grand child","No",353,65,0.18413597733711
+"household_relationship","current_student","Grand child","Yes",57,15,0.263157894736842
+"household_relationship","current_student","Household Head","No",3608,282,0.078159645232816
+"household_relationship","current_student","Household Head","Yes",116,16,0.137931034482759
+"household_relationship","current_student","Non relative","No",509,46,0.0903732809430255
+"household_relationship","current_student","Non relative","Yes",31,7,0.225806451612903
+"household_relationship","current_student","Other","No",134,17,0.126865671641791
+"household_relationship","current_student","Other","Yes",NA,NA,NA
+"household_relationship","current_student","Other relative","No",192,32,0.166666666666667
+"household_relationship","current_student","Other relative","Yes",NA,NA,NA
+"household_relationship","current_student","Spouse (Wife/Husband)","No",2697,498,0.184649610678532
+"household_relationship","current_student","Spouse (Wife/Husband)","Yes",31,3,0.0967741935483871
+"current_student","sex","No","Female",7105,1222,0.171991555242787
+"current_student","sex","No","Male",7680,907,0.118098958333333
+"current_student","sex","Yes","Female",549,112,0.204007285974499
+"current_student","sex","Yes","Male",624,112,0.179487179487179
+"current_student","age_group","No","16-19",2961,464,0.156703816278284
+"current_student","age_group","No","20-24",5591,858,0.153460919334645
+"current_student","age_group","No","25-30",6233,807,0.12947216428686
+"current_student","age_group","Yes","16-19",626,93,0.148562300319489
+"current_student","age_group","Yes","20-24",379,101,0.266490765171504
+"current_student","age_group","Yes","25-30",168,30,0.178571428571429
+"current_student","education_level","No","Lower secondary",1502,226,0.150466045272969
+"current_student","education_level","No","No level completed",5535,706,0.127551942186089
+"current_student","education_level","No","Primary",5270,682,0.129411764705882
+"current_student","education_level","No","University",466,81,0.17381974248927
+"current_student","education_level","No","Upper secondary",2012,434,0.215705765407555
+"current_student","education_level","Yes","Lower secondary",329,58,0.17629179331307
+"current_student","education_level","Yes","No level completed",122,16,0.131147540983607
+"current_student","education_level","Yes","Primary",316,42,0.132911392405063
+"current_student","education_level","Yes","University",96,19,0.197916666666667
+"current_student","education_level","Yes","Upper secondary",310,89,0.287096774193548
+"current_student","residence","No","Rural",9162,1374,0.149967256057629
+"current_student","residence","No","Urban",5623,755,0.134269962653388
+"current_student","residence","Yes","Rural",695,115,0.165467625899281
+"current_student","residence","Yes","Urban",478,109,0.228033472803347
+"current_student","province","No","City of Kigali",2771,350,0.126308191988452
+"current_student","province","No","Eastern Province",3381,447,0.132209405501331
+"current_student","province","No","Northern Province",2313,352,0.152183311716386
+"current_student","province","No","Southern Province",3065,515,0.168026101141925
+"current_student","province","No","Western Province",3255,465,0.142857142857143
+"current_student","province","Yes","City of Kigali",247,57,0.230769230769231
+"current_student","province","Yes","Eastern Province",254,38,0.149606299212598
+"current_student","province","Yes","Northern Province",222,47,0.211711711711712
+"current_student","province","Yes","Southern Province",235,43,0.182978723404255
+"current_student","province","Yes","Western Province",215,39,0.181395348837209
+"current_student","marital_status","No","Living together",3418,484,0.141603276770041
+"current_student","marital_status","No","Married",1640,224,0.136585365853659
+"current_student","marital_status","No","Previously married",379,46,0.121372031662269
+"current_student","marital_status","No","Single",9348,1375,0.147090286692341
+"current_student","marital_status","Yes","Living together",NA,NA,NA
+"current_student","marital_status","Yes","Married",41,2,0.0487804878048781
+"current_student","marital_status","Yes","Previously married",NA,NA,NA
+"current_student","marital_status","Yes","Single",1123,219,0.195013357079252
+"current_student","education_track","No","General education",7134,1103,0.154611718530978
+"current_student","education_track","No","No level completed",5229,669,0.12794033275961
+"current_student","education_track","No","TVET",2422,357,0.147398843930636
+"current_student","education_track","Yes","General education",998,196,0.196392785571142
+"current_student","education_track","Yes","No level completed",122,16,0.131147540983607
+"current_student","education_track","Yes","TVET",53,12,0.226415094339623
+"current_student","tvet_training","No","No",10848,1538,0.141777286135693
+"current_student","tvet_training","No","Not stated",423,67,0.15839243498818
+"current_student","tvet_training","No","Yes",3514,524,0.14911781445646
+"current_student","tvet_training","Yes","No",959,168,0.175182481751825
+"current_student","tvet_training","Yes","Not stated",135,40,0.296296296296296
+"current_student","tvet_training","Yes","Yes",79,16,0.20253164556962
+"current_student","household_relationship","No","Brother or Sister",270,46,0.17037037037037
+"current_student","household_relationship","No","Child (Son/daughter)",5990,1142,0.190651085141903
+"current_student","household_relationship","No","Domestic worker",1032,1,0.000968992248062015
+"current_student","household_relationship","No","Grand child",353,65,0.18413597733711
+"current_student","household_relationship","No","Household Head",3608,282,0.078159645232816
+"current_student","household_relationship","No","Non relative",509,46,0.0903732809430255
+"current_student","household_relationship","No","Other",134,17,0.126865671641791
+"current_student","household_relationship","No","Other relative",192,32,0.166666666666667
+"current_student","household_relationship","No","Spouse (Wife/Husband)",2697,498,0.184649610678532
+"current_student","household_relationship","Yes","Brother or Sister",NA,NA,NA
+"current_student","household_relationship","Yes","Child (Son/daughter)",882,172,0.195011337868481
+"current_student","household_relationship","Yes","Domestic worker",NA,NA,NA
+"current_student","household_relationship","Yes","Grand child",57,15,0.263157894736842
+"current_student","household_relationship","Yes","Household Head",116,16,0.137931034482759
+"current_student","household_relationship","Yes","Non relative",31,7,0.225806451612903
+"current_student","household_relationship","Yes","Other",NA,NA,NA
+"current_student","household_relationship","Yes","Other relative",NA,NA,NA
+"current_student","household_relationship","Yes","Spouse (Wife/Husband)",31,3,0.0967741935483871

@@ -1,0 +1,12 @@
+% Permutation importance of the locked model (test set, 20 shuffles per predictor)
+\pgfplotstableread[col sep=comma]{figure_data/importance.csv}\tblimp
+\begin{tikzpicture}
+\begin{axis}[report, width=9cm, y=0.42cm, xmajorgrids, ytick={0,...,40}, enlarge y limits={abs=0.6},
+  yticklabels from table={\tblimp}{Predictor}, xlabel={Drop in test ROC AUC when the predictor is shuffled},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}, xmin=-0.005]
+  \draw[muted, line width=0.6pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+  \addplot[xcomb, teal, line width=1.6pt] table[x=Drop, y expr=\coordindex] {\tblimp};
+  \addplot[only marks, mark=*, mark size=2.6pt, navy, error bars/.cd, x dir=both, x explicit, error mark=|,
+    error bar style={muted, line width=0.6pt}] table[x=Drop, y expr=\coordindex, x error=SD] {\tblimp};
+\end{axis}
+\end{tikzpicture}

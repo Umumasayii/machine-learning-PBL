@@ -1,0 +1,173 @@
+"Variable","Level","Order"
+"sex","Male",1
+"sex","Female",2
+"age_group","16-19",1
+"age_group","20-24",2
+"age_group","25-30",3
+"education_level","No level completed",1
+"education_level","Primary",2
+"education_level","Lower secondary",3
+"education_level","Upper secondary",4
+"education_level","University",5
+"residence","Urban",1
+"residence","Rural",2
+"province","City of Kigali",1
+"province","Southern Province",2
+"province","Western Province",3
+"province","Northern Province",4
+"province","Eastern Province",5
+"marital_status","Married",1
+"marital_status","Living together",2
+"marital_status","Previously married",3
+"marital_status","Single",4
+"household_relationship","Household Head",1
+"household_relationship","Spouse (Wife/Husband)",2
+"household_relationship","Child (Son/daughter)",3
+"household_relationship","Brother or Sister",4
+"household_relationship","Grand child",5
+"household_relationship","Other relative",6
+"household_relationship","Domestic worker",7
+"household_relationship","Non relative",8
+"household_relationship","Other",9
+"current_student","Yes",1
+"current_student","No",2
+"disability","No",1
+"disability","Yes",2
+"field_of_education","General education",1
+"field_of_education","Education",2
+"field_of_education","Humanity and art",3
+"field_of_education","Social science and business",4
+"field_of_education","Science",5
+"field_of_education","Engineering and construction",6
+"field_of_education","Agriculture",7
+"field_of_education","Health and welfare",8
+"field_of_education","Services",9
+"field_of_education","No education",10
+"education_track","No level completed",1
+"education_track","General education",2
+"education_track","TVET",3
+"tvet_training","Yes",1
+"tvet_training","No",2
+"tvet_training","Not stated",3
+"attending_tvet_now","Yes",1
+"attending_tvet_now","No",2
+"tvet_completed","Yes, with certificate",1
+"tvet_completed","Yes without certificate",2
+"tvet_completed","Yes with degree/Diploma",3
+"tvet_completed","No",4
+"tvet_duration","Less than One month",1
+"tvet_duration","1- 2 months",2
+"tvet_duration","3-6 Months",3
+"tvet_duration","One Year",4
+"tvet_duration","Two Years",5
+"tvet_duration","Three years or more",6
+"activity_after_tvet","Nothing",1
+"activity_after_tvet","I was able to get a job",2
+"activity_after_tvet","My salary increased",3
+"activity_after_tvet","I was promoted at work",4
+"activity_after_tvet","My job skills have improved",5
+"activity_after_tvet","I got internship/traineeship with a company",6
+"activity_after_tvet","Starting own business",7
+"activity_after_tvet","Other specify",8
+"migration_status","Internal migrant",1
+"migration_status","International migrant",2
+"migration_status","Non-migrant",3
+"lived_outside_district","Yes",1
+"lived_outside_district","No",2
+"reason_for_moving","Parents moved",1
+"reason_for_moving","To live with relatives",2
+"reason_for_moving","To attend school",3
+"reason_for_moving","Marriage",4
+"reason_for_moving","Found job",5
+"reason_for_moving","To look for work",6
+"reason_for_moving","Loss of employment",7
+"reason_for_moving","Coming back in country/ building/ Renting",8
+"reason_for_moving","Other reason",9
+"reason_for_moving","Did not move",10
+"nationality","Rwanda",1
+"nationality","Other nationality",2
+"lighting_source","Grid electricity",1
+"lighting_source","Solar or mini-grid",2
+"lighting_source","Torch or phone light",3
+"lighting_source","Traditional (candle, firewood, lamp)",4
+"own_use_farming","Yes",1
+"own_use_farming","No",2
+"collects_firewood","Yes",1
+"collects_firewood","No",2
+"fetches_water","Yes",1
+"fetches_water","No",2
+"household_chores","Yes",1
+"household_chores","No",2
+"care_work","Yes",1
+"care_work","No",2
+"unemployment_duration","Less than 3 months",1
+"unemployment_duration","Less than 6 months",2
+"unemployment_duration","Less than 12 months",3
+"unemployment_duration","1 year to less than 2 years",4
+"unemployment_duration","2 years and above",5
+"ever_worked_before","Yes",1
+"ever_worked_before","No",2
+"main_income_source","Parents",1
+"main_income_source","Husband/Wife",2
+"main_income_source","Other family members",3
+"main_income_source","Own production",4
+"main_income_source","Assistance from friends",5
+"main_income_source","Revenue from own property/Savings",6
+"main_income_source","Past work",7
+"main_income_source","Other source",8
+"status_in_employment","Employers",1
+"status_in_employment","Independent worker without employees",2
+"status_in_employment","Dependent contractors",3
+"status_in_employment","Employees",4
+"status_in_employment","Contributing family workers",5
+"occupation","Managers",1
+"occupation","Professionals",2
+"occupation","Technicians and associate professionals",3
+"occupation","Clerical support workers",4
+"occupation","Service and sales workers",5
+"occupation","Skilled agricultural, forestry and fishery workers",6
+"occupation","Craft and related trades workers",7
+"occupation","Plant and machine operators and assemblers",8
+"occupation","Elementary occupations",9
+"economic_sector","Agriculture",1
+"economic_sector","Industry",2
+"economic_sector","Services",3
+"formal_informal_work","Formal employment",1
+"formal_informal_work","Informal employment",2
+"formal_informal_work","Don't know",3
+"time_underemployment","Not time related underemployed",1
+"time_underemployment","Time related underemployed",2
+"usual_hours","1-24 hrs",1
+"usual_hours","25-34 hrs",2
+"usual_hours","35-40 hrs",3
+"usual_hours","41-48 hrs",4
+"usual_hours","49-61 hrs",5
+"usual_hours","62-79 hrs",6
+"usual_hours","80+ hrs",7
+"contract_type","Yes, Written contract",1
+"contract_type","Yes, Oral agreement",2
+"social_security","Yes",1
+"social_security","No",2
+"social_security","Don't Know",3
+"paid_leave","Yes",1
+"paid_leave","No",2
+"paid_leave","Don't Know",3
+"how_job_found","Apply to prospective Employers",1
+"how_job_found","Place or Answer Job Advertisement",2
+"how_job_found","Take a test or Interview",3
+"how_job_found","Seek help from Relatives, friends, Others",4
+"how_job_found","Check at Factories, work sites",5
+"how_job_found","Wait on the street to be recruited",6
+"how_job_found","Check in households",7
+"how_job_found","Through appointments of elections",8
+"how_job_found","Other method",9
+"income_band","Less than 30,000 RWF",1
+"income_band","30,000-49,999 RWF",2
+"income_band","50,000-79,999 RWF",3
+"income_band","80,000 - 99,999 RWF",4
+"income_band","100,000-199,999 RWF",5
+"income_band","200,000-399,999 RWF",6
+"income_band","400,000-599,999 RWF",7
+"income_band","600,000-999,999 RWF",8
+"income_band","1,000,000 RWF and above",9
+"income_band","Not stated",10

@@ -1,0 +1,25 @@
+% Model comparison: cross-validated ROC AUC (used to choose) and test ROC AUC (after the lock)
+\pgfplotstableread[col sep=comma]{figure_data/model_comparison.csv}\tblcmp
+\begin{tikzpicture}
+\begin{axis}[report, width=10.5cm, y=0.48cm, xmin=0.48, xmax=0.70, xtick={0.50,0.55,...,0.70},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, /pgf/number format/fixed zerofill},
+  xmajorgrids, ytick={0,...,40}, yticklabels from table={\tblcmp}{Model}, enlarge y limits={abs=0.6},
+  xlabel={ROC AUC}, legend style={at={(0,1.02)}, anchor=south west, legend columns=-1,
+  /tikz/every even column/.append style={column sep=9pt}}, legend cell align=left]
+  % CV mean +/- 1 SD over the 5 folds
+  \addplot[only marks, mark=none, forget plot, error bars/.cd, x dir=both, x explicit, error mark=none,
+           error bar style={line width=2.2pt, gridc!70!muted}]
+    table[x=CV, y expr=\coordindex, x error=SD] {\tblcmp};
+  \addplot[only marks, mark=*, mark size=2.6pt, muted] table[x=CV, y expr=\coordindex,
+    restrict expr to domain={\thisrow{Role}}{0:0}] {\tblcmp};
+  \addlegendentry{CV mean (other)}
+  \addplot[only marks, mark=*, mark size=2.6pt, teal] table[x=CV, y expr=\coordindex,
+    restrict expr to domain={\thisrow{Role}}{1:1}] {\tblcmp};
+  \addlegendentry{CV mean (candidate)}
+  \addplot[only marks, mark=*, mark size=3.2pt, navy] table[x=CV, y expr=\coordindex,
+    restrict expr to domain={\thisrow{Role}}{2:2}] {\tblcmp};
+  \addlegendentry{Locked winner}
+  \addplot[only marks, mark=o, mark size=2.6pt, line width=1.1pt, coral] table[x=Test, y expr=\coordindex] {\tblcmp};
+  \addlegendentry{Test ROC AUC}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+\sffamily\footnotesize
+\rowcolors{2}{white}{zebra}
+\begin{tabular}{llrrr}
+\toprule
+\rowcolor{navy}\textcolor{white}{\textbf{Strategy}} & \textcolor{white}{\textbf{Model}} & \textcolor{white}{\textbf{CV ROC AUC}} & \textcolor{white}{\textbf{OOF AP}} & \textcolor{white}{\textbf{OOF Brier}} \\
+\midrule
+none & Logistic regression & 0.647 & 0.230 & 0.122 \\
+none & Random forest & 0.657 & 0.237 & 0.121 \\
+none & Gradient boosting & 0.659 & 0.242 & 0.121 \\
+down & Logistic regression & 0.637 & 0.217 & 0.239 \\
+down & Random forest & 0.649 & 0.228 & 0.232 \\
+down & Gradient boosting & 0.646 & 0.228 & 0.234 \\
+up & Logistic regression & 0.646 & 0.230 & 0.234 \\
+up & Random forest & 0.648 & 0.228 & 0.197 \\
+up & Gradient boosting & 0.656 & 0.240 & 0.227 \\
+\bottomrule
+\end{tabular}

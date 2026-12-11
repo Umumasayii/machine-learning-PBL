@@ -1,5 +1,0 @@
-Group,Youth_in_test,Unemployment_rate,ROC_AUC,Recall,Specificity
-Female,2265,0.176,0.664,0.709,0.502
-Male,2521,0.121,0.686,0.549,0.719
-Urban,1794,0.135,0.746,0.727,0.639
-Rural,2992,0.155,0.647,0.594,0.608

@@ -1,0 +1,19 @@
+% Answers to questions asked to one group only (descriptive, never predictors)
+\pgfplotstableread[col sep=comma]{figure_data/question_duration.csv}\tblqd
+\pgfplotstableread[col sep=comma]{figure_data/question_income.csv}\tblqi
+\pgfplotstableread[col sep=comma]{figure_data/question_status.csv}\tblqs
+\pgfplotstableread[col sep=comma]{figure_data/question_formal.csv}\tblqf
+\begin{tikzpicture}
+\pgfplotsset{qbase/.style={hbars=0.5cm, width=3.9cm, xmin=0, xmax=1, axis x line=none, xmajorgrids=false,
+  yticklabel style={text width=2.9cm, align=right, font=\sffamily\scriptsize, inner sep=1pt}}}
+\newcommand{\qbars}[2]{\addplot[xbar, bar width=0.3cm, fill=#2, draw=none]
+  table[x=Share, y expr=\coordindex, meta expr=\thisrow{Share}*100] {#1};}
+\begin{axis}[qbase, name=qd, y dir=reverse, panel title={Unemployed: how long searching}, yticklabels from table={\tblqd}{Level}]
+  \qbars{\tblqd}{coral} \end{axis}
+\begin{axis}[qbase, name=qi, panel title={Unemployed: main income source}, yticklabels from table={\tblqi}{Level},
+  at={(qd.north east)}, anchor=north west, xshift=4.0cm] \qbars{\tblqi}{coral} \end{axis}
+\begin{axis}[qbase, name=qs, panel title={Employed: status in employment}, yticklabels from table={\tblqs}{Level},
+  at={(qd.below south west)}, anchor=above north west, yshift=-1.0cm] \qbars{\tblqs}{teal} \end{axis}
+\begin{axis}[qbase, name=qf, panel title={Employed: formal or informal job}, yticklabels from table={\tblqf}{Level},
+  at={(qs.north east)}, anchor=north west, xshift=4.0cm] \qbars{\tblqf}{teal} \end{axis}
+\end{tikzpicture}

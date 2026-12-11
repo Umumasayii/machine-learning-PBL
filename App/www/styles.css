@@ -422,3 +422,43 @@ body.no-labels .js-plotly-plot .textpoint {
 .sum-table tr.best-row td:first-child { box-shadow: inset 4px 0 0 var(--coral); }
 .model-table tfoot td { font-style: italic; }
 .model-table th, .model-table td { padding-left: .45rem !important; padding-right: .45rem !important; }
+
+/* =============================================================================
+   v2 additions: link menu, "Show more", prediction badge
+   ========================================================================== */
+.nav-menu { display: flex; flex-direction: column; gap: 2px; }
+.menu-item {
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem .7rem; border-radius: 8px; font-size: .88rem;
+  color: #DCE3F1 !important; text-decoration: none !important;
+  transition: background .15s, padding-left .15s;
+}
+.menu-item svg, .menu-item i { width: 1.1rem; flex: 0 0 1.1rem; }
+.menu-item:hover { background: rgba(255, 255, 255, .08); padding-left: 1rem; }
+.menu-item.active {
+  background: linear-gradient(90deg, var(--teal), var(--teal-dark));
+  color: #fff !important; font-weight: 600;
+}
+.btn-show-more {
+  width: 100%; margin: .8rem 0 .2rem; display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: rgba(127, 201, 200, .12); color: #fff !important; font-weight: 600; font-size: .85rem;
+  border: 1px dashed var(--teal-light) !important; border-radius: 10px; padding: .55rem .7rem;
+}
+.btn-show-more:hover { background: rgba(127, 201, 200, .25); }
+.side-snapshot .snap-rate { font-size: 1.35rem; }
+.small-snap { margin-top: .7rem; }
+.small-snap .snap-rate { font-size: 1.6rem; }
+
+/* Prediction 1: the yes/no answer */
+.class-badge {
+  border-radius: 14px; padding: 18px 14px; text-align: center; color: #fff;
+  box-shadow: var(--shadow-hover);
+}
+.class-badge.risk { background: linear-gradient(135deg, #B03A2E, #8E2B22); }
+.class-badge.safe { background: linear-gradient(135deg, #2C7A7B, #1A5251); }
+.class-icon  { font-size: 2.4rem; line-height: 1; }
+.class-label { font-size: 1.45rem; font-weight: 800; margin-top: .3rem; }
+.class-sub   { font-size: .82rem; opacity: .9; }
+.verdict.mid { background: rgba(217, 130, 43, .12); border-color: var(--gold); }
+.verdict.mid .verdict-title { color: var(--gold); }
+.verdict ul { margin: .3rem 0 0; padding-left: 1.1rem; }

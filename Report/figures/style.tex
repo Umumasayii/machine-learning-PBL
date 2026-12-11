@@ -1,0 +1,43 @@
+% =============================================================================
+%  Figure style: every chart in the report is drawn by pgfplots from the small
+%  CSV files in figure_data/ (written by the two R Markdown files).
+% =============================================================================
+\usepackage{pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shadows,backgrounds,fit}
+\usepgfplotslibrary{fillbetween}
+
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{7B8794}
+\definecolor{gridc}{HTML}{E6EAF0}
+\definecolor{gold}{HTML}{E9A23B}
+\colorlet{tealsoft}{teal!18}
+\colorlet{coralsoft}{coral!18}
+
+\pgfplotsset{
+  report/.style={
+    font=\sffamily\scriptsize, axis line style={draw=none}, tick style={draw=none},
+    major grid style={draw=gridc, line width=0.5pt},
+    tick label style={font=\sffamily\scriptsize, text=ink},
+    label style={font=\sffamily\scriptsize, text=muted},
+    title style={font=\sffamily\small\bfseries, text=navy, align=left},
+    legend style={draw=none, fill=none, font=\sffamily\scriptsize, text=ink},
+    scaled ticks=false, clip=false, unbounded coords=jump},
+  % horizontal bars read from a table: y = row number, labels from a column
+  hbars/.style={report, xmajorgrids, y=#1, enlarge y limits={abs=0.6}, ytick={0,...,40},
+    xticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%},
+    nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}\%},
+    nodes near coords style={font=\sffamily\tiny, text=ink, anchor=west, xshift=1pt},
+    point meta=explicit},
+  hbars/.default=0.42cm,
+  pct x/.style={xticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%}},
+  pct y/.style={yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%}},
+  panel title/.style={title={#1}, title style={at={(0,1)}, anchor=south west, xshift=-2pt, yshift=1pt}},
+}
+% the overall share of unemployed records (dashed reference line in several charts)
+\pgfplotstableread[col sep=comma]{figure_data/overall.csv}\tbloverall
+\pgfplotstablegetelem{0}{Share}\of\tbloverall
+\let\overallShare\pgfplotsretval
+% vertical reference line at x = #1 across the whole axis
+\newcommand{\refline}[2][]{\draw[muted, dashed, line width=0.6pt, #1]
+  ({axis cs:#2,0}|-{rel axis cs:0,0}) -- ({axis cs:#2,0}|-{rel axis cs:0,1});}

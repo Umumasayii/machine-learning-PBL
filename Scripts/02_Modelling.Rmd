@@ -1,0 +1,870 @@
+---
+title: "Part 2 - Modelling: Who Is Unemployed?"
+subtitle: "Youth unemployment in Rwanda (Labour Force Survey 2025) - Machine Learning PBL, University of Rwanda"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: flatly
+    code_folding: show
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))   # paths relative to the project folder
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center",
+                      fig.width = 7, fig.height = 4, dpi = 110)
+```
+
+> **What this file does.** It trains and compares 15 classification algorithms (plus a baseline) with
+> **caret**, chooses one with rules written *before* training, locks it, and evaluates it **once** on
+> held-out households. It writes:
+>
+> * `Data/split.rds`, `Data/trained_models.rds`, `Data/locked_protocol.rds` (**private**: they contain records);
+> * `Report/numbers_model.tex`, `Report/tables/` and `Report/figure_data/` for the report;
+> * `App/assets/*.csv` and `App/model/locked_model.rds` - everything the web app needs: aggregated tables and the locked model
+>   **without** any training record.
+>
+> Run `01_Data_Preparation_and_EDA.Rmd` first. Training takes about 25 minutes the first time; later knits
+> reuse `Data/trained_models.rds` (delete it to train again).
+
+# Setup
+
+```{r packages}
+library(dplyr)
+library(ggplot2)
+library(caret)        # one interface for every algorithm
+library(pROC)         # ROC AUC
+library(doParallel)   # train on several cores
+library(knitr)
+library(kableExtra)
+```
+
+```{r settings}
+data_dir <- "Data"; tab_dir <- "Report/tables"; fig_dir <- "Report/figure_data"
+for (d in c(tab_dir, fig_dir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+models_file <- file.path(data_dir, "trained_models.rds")
+lock_file   <- file.path(data_dir, "locked_protocol.rds")
+
+project_seed <- 2025          # the same seed as in Part 1
+positive <- "Unemployed"; negative <- "Employed"
+margin <- 0.005               # an AUC gain smaller than this is "no practical gain"
+n_cores <- 2                  # CPU workers for training (results do not depend on this number)
+
+navy <- "#1F3A5F"; teal <- "#2A9D8F"; coral <- "#C8553D"; grey <- "#7B8794"
+```
+
+## Helper functions
+
+```{r helpers}
+check_that <- function(ok, message) {
+  if (!isTRUE(ok)) stop("CHECK FAILED: ", message, call. = FALSE)
+  cat("  [ok]", message, "\n")
+}
+pct <- function(x, digits = 1) ifelse(is.na(x), "-", sprintf(paste0("%.", digits, "f%%"), 100 * x))
+f3  <- function(x) sprintf("%.3f", x)
+n0  <- function(x) format(round(x), big.mark = ",")
+pretty_name <- function(x) tools::toTitleCase(gsub("_", " ", x))
+
+nice_table <- function(d, caption = NULL, ...) {
+  kable(d, caption = caption, format.args = list(big.mark = ","), ...) %>%
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE, position = "left") %>%
+    row_spec(0, bold = TRUE, color = "white", background = navy)
+}
+write_tex_table <- function(d, file, align) {
+  header <- paste0("\\rowcolor{navy}", paste(paste0("\\textcolor{white}{\\textbf{", names(d), "}}"),
+                                              collapse = " & "), " \\\\")
+  out <- c("\\sffamily\\footnotesize", "\\rowcolors{2}{white}{zebra}",
+           paste0("\\begin{tabular}{", align, "}"), "\\toprule", header, "\\midrule")
+  for (i in seq_len(nrow(d))) out <- c(out, paste(paste(unlist(d[i, ]), collapse = " & "), "\\\\"))
+  out <- gsub("(?<!\\\\)%", "\\\\%", c(out, "\\bottomrule", "\\end{tabular}"), perl = TRUE)
+  writeLines(gsub("_", "\\\\_", out), file.path(tab_dir, file))
+}
+write_fig_data <- function(d, file) {
+  for (v in names(d)) if (is.character(d[[v]]) || is.factor(d[[v]])) {
+    d[[v]] <- gsub("&", "and", gsub("[%#_$,]", " ", as.character(d[[v]])))
+  }
+  write.csv(d, file.path(fig_dir, file), row.names = FALSE, quote = FALSE, na = "nan")   # pgfplots skips nan
+}
+```
+
+The evaluation metrics, written out so that every number can be checked by hand.
+
+```{r metrics}
+# y = true labels, p = predicted probability of "Unemployed", cut = threshold
+roc_auc <- function(y, p) {
+  as.numeric(pROC::auc(pROC::roc(y == positive, p, levels = c(FALSE, TRUE), direction = "<", quiet = TRUE)))
+}
+average_precision <- function(y, p) {        # mean precision at the rank of every unemployed record
+  pos <- y == positive; ord <- order(-p); p_ord <- p[ord]; pos_ord <- pos[ord]
+  ap <- 0; tp <- 0; fp <- 0
+  for (s in unique(p_ord)) {                 # tied scores form one block
+    block <- p_ord == s
+    new_tp <- sum(pos_ord[block]); tp <- tp + new_tp; fp <- fp + sum(!pos_ord[block])
+    ap <- ap + new_tp * tp / (tp + fp)
+  }
+  ap / sum(pos)
+}
+brier <- function(y, p) mean(((y == positive) * 1 - p)^2)
+class_metrics <- function(y, p, cut) {
+  pred <- ifelse(p >= cut, positive, negative)
+  tp <- sum(pred == positive & y == positive); fp <- sum(pred == positive & y == negative)
+  fn <- sum(pred == negative & y == positive); tn <- sum(pred == negative & y == negative)
+  n <- length(y)
+  recall <- tp / (tp + fn); specificity <- tn / (tn + fp)
+  precision <- ifelse(tp + fp == 0, NA, tp / (tp + fp))
+  f1 <- ifelse(is.na(precision) | precision + recall == 0, NA, 2 * precision * recall / (precision + recall))
+  p_obs <- (tp + tn) / n
+  p_exp <- ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / n^2
+  mcc_den <- sqrt(as.numeric(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+  data.frame(TP = tp, FP = fp, FN = fn, TN = tn, Accuracy = p_obs, Recall = recall, Specificity = specificity,
+             Precision = precision, F1 = f1, Balanced_accuracy = (recall + specificity) / 2,
+             Kappa = (p_obs - p_exp) / (1 - p_exp),
+             MCC = ifelse(mcc_den == 0, 0, (as.numeric(tp) * tn - as.numeric(fp) * fn) / mcc_den))
+}
+all_metrics <- function(y, p, cut) {
+  cbind(data.frame(N = length(y), Unemployed = sum(y == positive), Prevalence = mean(y == positive),
+                   ROC_AUC = roc_auc(y, p), AP = average_precision(y, p), Brier = brier(y, p)),
+        class_metrics(y, p, cut))
+}
+```
+
+# Split the data by household
+
+The same household (and often the same person) was interviewed several times. If one interview were in
+the training data and another in the test data, the test would be too easy. So **every record of a
+household goes to one side only**: 70% of households for training, 30% for the test. Inside the training
+set, 5 cross-validation folds are also made of whole households.
+
+```{r split}
+df <- readRDS(file.path(data_dir, "model_data.rds"))$data
+
+# Deal groups (households or PSUs) into k parts. Groups with at least one unemployed record are
+# shuffled and dealt first, then the others, so every part gets a similar share of unemployed youth.
+assign_groups <- function(group, y, k, seed) {
+  set.seed(seed)
+  has_unemp <- tapply(y == positive, group, any)
+  part <- integer(0)
+  for (type in c(TRUE, FALSE)) {
+    g <- sample(names(has_unemp)[has_unemp == type])
+    part <- c(part, setNames(rep(1:k, length.out = length(g)), g))
+  }
+  part[as.character(group)]
+}
+
+part10 <- assign_groups(df$household_id, df$employment_status, 10, project_seed)
+is_test <- part10 %in% 1:3                       # 3 of 10 household parts = 30%
+train <- df[!is_test, ]; test <- df[is_test, ]
+
+fold_hh  <- assign_groups(train$household_id, train$employment_status, 5, project_seed + 1)
+fold_psu <- assign_groups(train$psu_id, train$employment_status, 5, project_seed + 2)   # for a sensitivity check
+index_hh <- index_out_hh <- index_psu <- index_out_psu <- list()
+for (f in 1:5) {
+  index_hh[[paste0("Fold", f)]]  <- which(fold_hh != f);  index_out_hh[[paste0("Fold", f)]]  <- which(fold_hh == f)
+  index_psu[[paste0("Fold", f)]] <- which(fold_psu != f); index_out_psu[[paste0("Fold", f)]] <- which(fold_psu == f)
+  check_that(!any(train$household_id[fold_hh != f] %in% train$household_id[fold_hh == f]),
+             paste("household fold", f, "shares no household with the other folds"))
+}
+check_that(!any(train$household_id %in% test$household_id), "zero household overlap between train and test")
+check_that(!any(train$person_key %in% test$person_key), "zero person overlap between train and test")
+
+describe_part <- function(name, d) data.frame(
+  Partition = name, Records = nrow(d), Households = length(unique(d$household_id)),
+  Unemployed = sum(d$employment_status == positive), Prevalence = mean(d$employment_status == positive))
+fold_check <- rbind(describe_part("Train", train), describe_part("Test", test))
+for (f in 1:5) fold_check <- rbind(fold_check, describe_part(paste("Household fold", f), train[fold_hh == f, ]))
+check_that(all(abs(fold_check$Prevalence - mean(df$employment_status == positive)) < 0.02),
+           "every partition has nearly the same share unemployed")
+saveRDS(list(train = train, test = test), file.path(data_dir, "split.rds"))
+nice_table(transform(fold_check, Prevalence = pct(Prevalence)), "Partitions and folds")
+```
+
+# Rules written before training
+
+| Rule | Question | Decision rule (selection metric: mean ROC AUC over the 5 household folds) |
+|---|---|---|
+| **A** | Which education variable? | Compare *level*, *years* and *both* with elastic net and random forest. Keep the simplest (*level*) unless another set gains more than 0.005. Geography is province. |
+| **B** | Rebalance the classes? | Compare *none*, *down*- and *up-sampling* (inside training folds) with logistic regression, random forest and gradient boosting. Keep *none* unless a strategy gains more than 0.005. |
+| **C** | Which algorithm? | Every algorithm within 0.005 of the best is a candidate; the **most interpretable** candidate wins (order below). |
+| **D** | Calibrate the probabilities? | *None*, *Platt* or *isotonic*: lowest cross-fitted Brier score on out-of-fold predictions. |
+| **E** | Which cut-off? | The threshold with the highest F1 on out-of-fold predictions. |
+
+The winner, its tuning, the calibration and the threshold are saved (locked) **before** the test set is
+used, and nothing is changed afterwards. Two scope decisions are disclosed in the report: geography was
+restricted to province after a district version had been tried, and the comparison was extended to 15
+algorithms (the set used in the group's first comparison) after a first evaluation.
+
+```{r rule-order}
+order_simple <- c("Logistic regression", "Ridge", "Lasso", "Elastic net", "LDA", "Naive Bayes", "Decision tree",
+                  "QDA", "RDA", "KNN", "Linear SVM", "Random forest", "Extra trees", "AdaBoost", "Gradient boosting")
+```
+
+# Training (rules A, B and C)
+
+```{r train-setup}
+train$employment_status <- factor(train$employment_status, levels = c(positive, negative))  # caret: event first
+make_ctrl <- function(sampling = NULL) {
+  trainControl(method = "cv", index = index_hh, indexOut = index_out_hh, classProbs = TRUE,
+               summaryFunction = twoClassSummary, savePredictions = "final", sampling = sampling,
+               allowParallel = TRUE)
+}
+fit_model <- function(predictors, method, ctrl, ...) {
+  f <- as.formula(paste("employment_status ~", paste(predictors, collapse = " + ")))
+  set.seed(project_seed)
+  train(f, data = train, method = method, metric = "ROC", trControl = ctrl, ...)
+}
+fit_model_xy <- function(predictors, method, ctrl, ...) {   # keeps factors as factors (naive Bayes)
+  set.seed(project_seed)
+  train(x = as.data.frame(train[predictors]), y = train$employment_status, method = method,
+        metric = "ROC", trControl = ctrl, ...)
+}
+cv_summary <- function(m) data.frame(CV_ROC = mean(m$resample$ROC), CV_ROC_SD = sd(m$resample$ROC),
+                                     OOF_AP = average_precision(m$pred$obs, m$pred[[positive]]),
+                                     OOF_Brier = brier(m$pred$obs, m$pred[[positive]]))
+base_predictors <- c("age", "sex", "current_student", "residence", "marital_status", "tvet_training", "disability",
+                     "household_size", "household_relationship", "field_of_education", "education_track",
+                     "lived_outside_district", "migration_status", "lighting_source")
+# Fixed, moderate settings for the quick experiments A and B
+rf_fixed  <- expand.grid(mtry = 4, splitrule = "gini", min.node.size = 30)
+net_fixed <- expand.grid(alpha = 0.5, lambda = 0.005)
+gbm_fixed <- expand.grid(n.trees = 200, interaction.depth = 3, shrinkage = 0.05, n.minobsinnode = 20)
+```
+
+```{r train, cache = FALSE}
+if (file.exists(models_file)) {
+  tm <- readRDS(models_file)                      # reuse the models trained by an earlier run
+  cat("Models loaded from", models_file, "-", if (is.null(tm$source)) "trained by this file" else tm$source, "\n")
+} else {
+  t_start <- Sys.time()
+  cl <- makePSOCKcluster(n_cores); registerDoParallel(cl)
+
+  # Rule A: education variable
+  edu_sets <- list(level = "education_level", years = "years_of_schooling",
+                   both = c("education_level", "years_of_schooling"))
+  step_a <- NULL
+  for (e in names(edu_sets)) {
+    preds <- c(base_predictors, edu_sets[[e]], "province")
+    m_net <- fit_model(preds, "glmnet", make_ctrl(), tuneGrid = net_fixed, preProcess = c("center", "scale"))
+    m_rf  <- fit_model(preds, "ranger", make_ctrl(), tuneGrid = rf_fixed, num.trees = 300, num.threads = 1)
+    step_a <- rbind(step_a, data.frame(Education = e, Elastic_net = mean(m_net$resample$ROC),
+                                       Random_forest = mean(m_rf$resample$ROC)))
+  }
+  step_a$Mean_CV_ROC <- (step_a$Elastic_net + step_a$Random_forest) / 2
+  best <- which.max(step_a$Mean_CV_ROC)
+  chosen_a <- if (step_a$Mean_CV_ROC[best] - step_a$Mean_CV_ROC[1] > margin) best else 1
+  step_a$Chosen <- seq_len(nrow(step_a)) == chosen_a
+  predictors <- c(base_predictors, edu_sets[[chosen_a]], "province")
+
+  # Rule B: class imbalance
+  strategies <- list(none = NULL, down = "down", up = "up")
+  step_b <- NULL
+  for (s in names(strategies)) {
+    m_log <- fit_model(predictors, "glm", make_ctrl(strategies[[s]]), family = "binomial")
+    m_rf  <- fit_model(predictors, "ranger", make_ctrl(strategies[[s]]), tuneGrid = rf_fixed, num.trees = 300, num.threads = 1)
+    m_gbm <- fit_model(predictors, "gbm", make_ctrl(strategies[[s]]), tuneGrid = gbm_fixed, verbose = FALSE)
+    step_b <- rbind(step_b, cbind(data.frame(Strategy = s, Model = "Logistic regression"), cv_summary(m_log)),
+                    cbind(data.frame(Strategy = s, Model = "Random forest"), cv_summary(m_rf)),
+                    cbind(data.frame(Strategy = s, Model = "Gradient boosting"), cv_summary(m_gbm)))
+  }
+  b_mean <- tapply(step_b$CV_ROC, step_b$Strategy, mean)
+  strategy <- if (max(b_mean) - b_mean["none"] > margin) names(which.max(b_mean)) else "none"
+
+  # Rule C: fifteen algorithms + a dummy baseline, same folds and features
+  ctrl <- make_ctrl(strategies[[strategy]])
+  boost_grid <- expand.grid(n.trees = c(100, 200, 400), interaction.depth = c(1, 2, 3),
+                            shrinkage = 0.05, n.minobsinnode = 20)
+  models <- list()
+  models[["Logistic regression"]] <- fit_model(predictors, "glm", ctrl, family = "binomial")
+  models[["Elastic net"]] <- fit_model(predictors, "glmnet", ctrl, preProcess = c("center", "scale"),
+    tuneGrid = expand.grid(alpha = c(0, 0.25, 0.5, 0.75, 1), lambda = 10^seq(-4, -1, length = 8)))
+  models[["Decision tree"]] <- fit_model(predictors, "rpart", ctrl, tuneLength = 10)
+  models[["KNN"]] <- fit_model(predictors, "knn", ctrl, preProcess = c("center", "scale"),
+    tuneGrid = data.frame(k = c(25, 51, 101, 151, 201)))
+  models[["Linear SVM"]] <- fit_model(predictors, "svmLinear", ctrl, preProcess = c("center", "scale"),
+    tuneGrid = data.frame(C = c(0.01, 0.1)))
+  models[["Random forest"]] <- fit_model(predictors, "ranger", ctrl, num.trees = 500, num.threads = 1,
+    tuneGrid = expand.grid(mtry = c(2, 4, 6), splitrule = "gini", min.node.size = c(10, 30, 60)))
+  models[["AdaBoost"]] <- fit_model(predictors, "gbm", ctrl, distribution = "adaboost", verbose = FALSE, tuneGrid = boost_grid)
+  models[["Gradient boosting"]] <- fit_model(predictors, "gbm", ctrl, verbose = FALSE, tuneGrid = boost_grid)
+  models[["Ridge"]] <- fit_model(predictors, "glmnet", ctrl, preProcess = c("center", "scale"),
+    tuneGrid = expand.grid(alpha = 0, lambda = 10^seq(-3, 1, length = 10)))
+  models[["Lasso"]] <- fit_model(predictors, "glmnet", ctrl, preProcess = c("center", "scale"),
+    tuneGrid = expand.grid(alpha = 1, lambda = 10^seq(-4, -1, length = 10)))
+  models[["LDA"]] <- fit_model(predictors, "lda", ctrl)
+  models[["Naive Bayes"]] <- fit_model_xy(predictors, "naive_bayes", ctrl,
+    tuneGrid = expand.grid(laplace = 1, usekernel = c(FALSE, TRUE), adjust = 1))
+  # plain QDA fails on rare dummy variables; RDA with lambda = 0 is QDA with a little shrinkage
+  models[["QDA"]] <- fit_model(predictors, "rda", ctrl, tuneGrid = expand.grid(gamma = c(0.05, 0.1, 0.3, 0.5), lambda = 0))
+  models[["RDA"]] <- fit_model(predictors, "rda", ctrl, tuneGrid = expand.grid(gamma = c(0.1, 0.5, 1), lambda = c(0.1, 0.5, 1)))
+  models[["Extra trees"]] <- fit_model(predictors, "ranger", ctrl, num.trees = 500, num.threads = 1,
+    tuneGrid = expand.grid(mtry = c(2, 4, 6), splitrule = "extratrees", min.node.size = c(10, 30, 60)))
+  models[["Dummy (majority)"]] <- fit_model(predictors, "null", make_ctrl())   # learns nothing: the baseline
+  stopCluster(cl)
+
+  tm <- list(models = models, predictors = predictors, strategy = strategy, step_a = step_a, step_b = step_b,
+             minutes = round(as.numeric(difftime(Sys.time(), t_start, units = "mins")), 1))
+  saveRDS(tm, models_file)
+}
+models <- tm$models; predictors <- tm$predictors
+```
+
+## Rule A: education variable
+
+```{r rule-a}
+nice_table(transform(tm$step_a, Elastic_net = f3(Elastic_net), Random_forest = f3(Random_forest),
+                     Mean_CV_ROC = f3(Mean_CV_ROC)), "Mean CV ROC AUC by education set")
+```
+
+## Rule B: class imbalance
+
+```{r rule-b}
+nice_table(transform(tm$step_b, CV_ROC = f3(CV_ROC), CV_ROC_SD = f3(CV_ROC_SD), OOF_AP = f3(OOF_AP),
+                     OOF_Brier = f3(OOF_Brier)), paste("Chosen strategy:", tm$strategy))
+```
+
+## Rule C: the cross-validation leaderboard
+
+```{r leaderboard}
+leaderboard <- NULL
+for (name in names(models)) {
+  m <- models[[name]]
+  leaderboard <- rbind(leaderboard, cbind(
+    data.frame(Model = name, Method = m$method,
+               Best_tuning = paste(names(m$bestTune), "=", sapply(m$bestTune, function(x) format(x, digits = 3)), collapse = ", "),
+               Grid_size = nrow(m$results)),
+    cv_summary(m), data.frame(Train_time_sec = round(m$times$everything[["elapsed"]], 1))))
+}
+leaderboard <- leaderboard[order(-leaderboard$CV_ROC), ]
+real <- leaderboard[leaderboard$Model %in% order_simple, ]
+candidates <- real$Model[real$CV_ROC >= max(real$CV_ROC) - margin]
+winner <- order_simple[order_simple %in% candidates][1]
+leaderboard$Candidate <- leaderboard$Model %in% candidates
+leaderboard$Winner    <- leaderboard$Model == winner
+rownames(leaderboard) <- NULL
+
+fold_auc <- NULL
+for (name in names(models)) fold_auc <- rbind(fold_auc, data.frame(Model = name, Fold = models[[name]]$resample$Resample,
+                                                                   ROC = models[[name]]$resample$ROC))
+nice_table(data.frame(Model = leaderboard$Model, `CV ROC AUC` = f3(leaderboard$CV_ROC), SD = f3(leaderboard$CV_ROC_SD),
+                      `CV AP` = f3(leaderboard$OOF_AP), `Best tuning` = leaderboard$Best_tuning,
+                      Role = ifelse(leaderboard$Winner, "Winner", ifelse(leaderboard$Candidate, "Candidate", "")),
+                      check.names = FALSE), "Cross-validation leaderboard (training folds only)") %>%
+  row_spec(which(leaderboard$Winner), bold = TRUE, background = "#E6F4F1")
+```
+
+Candidates within `r margin` of the best: **`r paste(candidates, collapse = ", ")`**. By the
+interpretability order, the winner is **`r winner`**.
+
+# Calibration and threshold (rules D and E), then lock
+
+Both choices use only the **out-of-fold** predictions of the training set.
+
+```{r calibration-threshold}
+model <- models[[winner]]
+oof   <- model$pred[order(model$pred$rowIndex), ]
+check_that(nrow(oof) == nrow(train), "one out-of-fold prediction for every training record")
+y <- oof$obs; score <- oof[[positive]]; fold <- oof$Resample; y01 <- as.numeric(y == positive)
+
+fit_calibrator <- function(method, s, yy) {
+  s <- pmin(pmax(s, 1e-6), 1 - 1e-6)
+  if (method == "none") return(function(new) new)
+  if (method == "Platt") {
+    fit <- glm(yy ~ qlogis(s), family = binomial)
+    return(function(new) as.numeric(plogis(coef(fit)[1] + coef(fit)[2] * qlogis(pmin(pmax(new, 1e-6), 1 - 1e-6)))))
+  }
+  o <- order(s); iso <- isoreg(s[o], yy[o])                      # isotonic
+  step <- stepfun(iso$x[-1], iso$yf, f = 0)
+  function(new) pmin(pmax(step(new), 0.001), 0.999)
+}
+
+# Cross-fitting: each fold is calibrated by a map fitted on the other folds
+crossfit <- list(); cal_table <- NULL
+for (m in c("none", "Platt", "isotonic")) {
+  p_cf <- rep(NA, length(score))
+  for (f in unique(fold)) p_cf[fold == f] <- fit_calibrator(m, score[fold != f], y01[fold != f])(score[fold == f])
+  crossfit[[m]] <- p_cf
+  lp <- qlogis(pmin(pmax(p_cf, 1e-6), 1 - 1e-6))
+  cal_table <- rbind(cal_table, data.frame(Method = m, Crossfit_Brier = brier(y, p_cf), Mean_predicted = mean(p_cf),
+                                           Observed_rate = mean(y01),
+                                           Calibration_intercept = coef(glm(y01 ~ offset(lp), family = binomial))[1],
+                                           Calibration_slope = coef(glm(y01 ~ lp, family = binomial))[2]))
+}
+rownames(cal_table) <- NULL
+chosen_cal <- cal_table$Method[which.min(cal_table$Crossfit_Brier)]
+calibrator <- fit_calibrator(chosen_cal, score, y01)
+
+thr_table <- NULL
+for (t in seq(0.05, 0.60, by = 0.005)) thr_table <- rbind(thr_table, cbind(data.frame(Threshold = t),
+                                                                          class_metrics(y, crossfit[[chosen_cal]], t)))
+threshold <- thr_table$Threshold[which.max(thr_table$F1)]
+oof_perf  <- all_metrics(y, crossfit[[chosen_cal]], threshold)
+
+nice_table(transform(cal_table, Crossfit_Brier = sprintf("%.4f", Crossfit_Brier), Mean_predicted = pct(Mean_predicted),
+                     Observed_rate = pct(Observed_rate), Calibration_intercept = sprintf("%.2f", Calibration_intercept),
+                     Calibration_slope = sprintf("%.2f", Calibration_slope)),
+           paste("Rule D chooses:", chosen_cal))
+```
+
+Rule E chooses the threshold **`r threshold`** (out-of-fold F1 = `r pct(max(thr_table$F1))`).
+
+```{r lock}
+lock <- list(locked_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S"), winner = winner, method = model$method,
+             best_tune = model$bestTune, predictors = predictors, strategy = tm$strategy, calibration = chosen_cal,
+             calibrator = calibrator, threshold = threshold, oof_performance = oof_perf,
+             models_md5 = digest::digest(models_file, algo = "md5", file = TRUE))
+saveRDS(lock, lock_file)
+protocol <- data.frame(Item = c("Locked at", "Winner", "caret method", "Tuning", "Predictors", "Imbalance strategy",
+                                "Calibration", "Threshold"),
+                       Value = c(lock$locked_at, winner, model$method, leaderboard$Best_tuning[leaderboard$Winner],
+                                 paste(predictors, collapse = ", "), tm$strategy, chosen_cal, threshold))
+nice_table(protocol, "The locked protocol")
+```
+
+# The test: one evaluation of the locked model
+
+```{r test}
+lock <- readRDS(lock_file)
+check_that(lock$models_md5 == digest::digest(models_file, algo = "md5", file = TRUE), "models unchanged since the lock")
+test$employment_status <- factor(test$employment_status, levels = c(positive, negative))
+y_test <- test$employment_status
+
+scores <- list()
+for (name in names(models)) scores[[name]] <- predict(models[[name]], newdata = test, type = "prob")[[positive]]
+raw_winner <- scores[[lock$winner]]
+p_winner   <- lock$calibrator(raw_winner)
+final <- all_metrics(y_test, p_winner, lock$threshold)
+
+# 95% intervals: resample whole households 1,000 times
+set.seed(project_seed)
+B <- 1000
+households <- unique(test$household_id)
+rows_by_hh <- split(seq_len(nrow(test)), test$household_id)
+metric_names <- c("ROC_AUC", "AP", "Brier", "Recall", "Specificity", "Precision", "F1", "Balanced_accuracy", "Accuracy")
+others <- setdiff(names(scores), c(lock$winner, "Dummy (majority)"))
+boot <- matrix(NA, B, length(metric_names), dimnames = list(NULL, metric_names))
+diff_boot <- matrix(NA, B, length(others), dimnames = list(NULL, others))
+for (b in 1:B) {
+  pick <- unlist(rows_by_hh[sample(households, replace = TRUE)], use.names = FALSE)
+  boot[b, ] <- unlist(all_metrics(y_test[pick], p_winner[pick], lock$threshold)[metric_names])
+  auc_w <- roc_auc(y_test[pick], raw_winner[pick])
+  for (o in others) diff_boot[b, o] <- auc_w - roc_auc(y_test[pick], scores[[o]][pick])
+}
+ci <- data.frame(Metric = metric_names, Estimate = unlist(final[metric_names]),
+                 Lower_95 = apply(boot, 2, quantile, 0.025, na.rm = TRUE),
+                 Upper_95 = apply(boot, 2, quantile, 0.975, na.rm = TRUE))
+rownames(ci) <- NULL
+cm <- data.frame(Actual = c("Unemployed", "Employed"), Predicted_unemployed = c(final$TP, final$FP),
+                 Predicted_employed = c(final$FN, final$TN))
+check_that(sum(cm[, 2:3]) == nrow(test), "the confusion matrix adds up to the test size")
+
+as_pct <- !ci$Metric %in% c("ROC_AUC", "AP", "Brier")
+fmt <- function(x) ifelse(as_pct, pct(x), f3(x))
+nice_table(data.frame(Metric = ci$Metric, Estimate = fmt(ci$Estimate),
+                      `95% interval` = paste(fmt(ci$Lower_95), "to", fmt(ci$Upper_95)), check.names = FALSE),
+           paste("Locked", lock$winner, "on", n0(nrow(test)), "test records"))
+nice_table(cm, paste("Confusion matrix at threshold", lock$threshold))
+```
+
+## Every model on the test set (descriptive, after the lock)
+
+Each model is scored at its own threshold (best F1 on its own out-of-fold predictions). The paired
+bootstrap compares the winner's AUC with each other model; p-values are Holm-adjusted.
+
+```{r compare-all}
+comparison <- NULL
+for (name in names(scores)) {
+  oof_m <- models[[name]]$pred
+  best_f1 <- -1; model_cut <- 0.5
+  for (t in seq(0.02, 0.80, by = 0.01)) {
+    f1 <- class_metrics(oof_m$obs, oof_m[[positive]], t)$F1
+    if (!is.na(f1) && f1 > best_f1) { best_f1 <- f1; model_cut <- t }
+  }
+  cm_m <- class_metrics(y_test, scores[[name]], model_cut)
+  comparison <- rbind(comparison, data.frame(
+    Model = name, Threshold = model_cut, Accuracy = cm_m$Accuracy, Test_ROC_AUC = roc_auc(y_test, scores[[name]]),
+    Recall = cm_m$Recall, Precision = cm_m$Precision, F1 = cm_m$F1, Kappa = cm_m$Kappa, MCC = cm_m$MCC,
+    Test_AP = average_precision(y_test, scores[[name]]), Brier = brier(y_test, scores[[name]]),
+    Train_time_sec = round(models[[name]]$times$everything[["elapsed"]], 1)))
+}
+comparison <- comparison[order(-comparison$Test_ROC_AUC), ]
+rownames(comparison) <- NULL
+
+diffs <- data.frame(Comparison = paste(lock$winner, "minus", others),
+                    AUC_difference = sapply(others, function(o) roc_auc(y_test, raw_winner) - roc_auc(y_test, scores[[o]])),
+                    Lower_95 = apply(diff_boot, 2, quantile, 0.025), Upper_95 = apply(diff_boot, 2, quantile, 0.975),
+                    p_raw = apply(diff_boot, 2, function(d) min(1, 2 * min(mean(d <= 0), mean(d >= 0)))))
+diffs$p_Holm <- p.adjust(diffs$p_raw, method = "holm")
+rownames(diffs) <- NULL
+
+show <- comparison
+for (v in c("Accuracy", "Test_ROC_AUC", "Recall", "Precision", "F1", "Kappa", "MCC", "Test_AP", "Brier")) show[[v]] <- f3(show[[v]])
+nice_table(show, "Test-set comparison (PyCaret-style)") %>%
+  row_spec(which(comparison$Model == lock$winner), bold = TRUE, background = "#E6F4F1")
+nice_table(transform(diffs, AUC_difference = sprintf("%+.3f", AUC_difference), Lower_95 = sprintf("%+.3f", Lower_95),
+                     Upper_95 = sprintf("%+.3f", Upper_95), p_raw = f3(p_raw), p_Holm = f3(p_Holm)),
+           "Winner minus each model: AUC difference")
+```
+
+## Calibration and subgroups on the test set
+
+```{r calibration-subgroups}
+y01_test <- as.numeric(y_test == positive)
+rel <- NULL
+for (v in c("Uncalibrated", "Calibrated")) {
+  p <- if (v == "Calibrated") p_winner else raw_winner
+  bins <- cut(p, unique(quantile(p, seq(0, 1, 0.1))), include.lowest = TRUE)
+  rel <- rbind(rel, data.frame(Version = v, Mean_predicted = tapply(p, bins, mean),
+                               Observed = tapply(y01_test, bins, mean), Records = as.numeric(table(bins))))
+}
+rownames(rel) <- NULL
+lp <- qlogis(pmin(pmax(p_winner, 1e-6), 1 - 1e-6))
+cal_test <- data.frame(Calibration_intercept = coef(glm(y01_test ~ offset(lp), family = binomial))[1],
+                       Calibration_slope = coef(glm(y01_test ~ lp, family = binomial))[2],
+                       Mean_predicted = mean(p_winner), Observed_rate = mean(y01_test))
+
+sub <- NULL
+for (v in c("sex", "residence")) {
+  for (lev in levels(test[[v]])) {
+    r <- which(test[[v]] == lev)
+    m <- all_metrics(y_test[r], p_winner[r], lock$threshold)
+    hh <- unique(test$household_id[r]); rb <- split(r, test$household_id[r])
+    bb <- matrix(NA, 500, 3)
+    for (b in 1:500) {
+      pick <- unlist(rb[sample(hh, replace = TRUE)], use.names = FALSE)
+      mm <- all_metrics(y_test[pick], p_winner[pick], lock$threshold)
+      bb[b, ] <- c(mm$ROC_AUC, mm$Recall, mm$Specificity)
+    }
+    sub <- rbind(sub, data.frame(Variable = v, Group = lev, N = m$N, Unemployed = m$Unemployed, Prevalence = m$Prevalence,
+                                 ROC_AUC = m$ROC_AUC, AUC_low = quantile(bb[, 1], 0.025), AUC_high = quantile(bb[, 1], 0.975),
+                                 AP = m$AP, Recall = m$Recall, Recall_low = quantile(bb[, 2], 0.025),
+                                 Recall_high = quantile(bb[, 2], 0.975), Specificity = m$Specificity,
+                                 Spec_low = quantile(bb[, 3], 0.025), Spec_high = quantile(bb[, 3], 0.975),
+                                 Precision = m$Precision, False_positive_rate = 1 - m$Specificity,
+                                 False_negative_rate = 1 - m$Recall, Mean_predicted = mean(p_winner[r]), Brier = m$Brier))
+  }
+}
+rownames(sub) <- NULL
+nice_table(data.frame(Group = sub$Group, Records = sub$N, `Share unemployed` = pct(sub$Prevalence),
+                      `ROC AUC (95% CI)` = paste0(f3(sub$ROC_AUC), " (", f3(sub$AUC_low), "-", f3(sub$AUC_high), ")"),
+                      Recall = pct(sub$Recall), Specificity = pct(sub$Specificity), Precision = pct(sub$Precision),
+                      check.names = FALSE), "Does the model work equally well for everyone?")
+```
+
+# Interpretation and sensitivity checks
+
+These describe what the model **uses**. None of them is a causal effect.
+
+## Permutation importance
+
+Shuffle one predictor in the test set and measure how much the ROC AUC drops (20 shuffles each).
+
+```{r importance}
+set.seed(project_seed)
+base_auc <- roc_auc(y_test, predict(model, test, type = "prob")[[positive]])
+imp <- NULL
+for (v in lock$predictors) {
+  drops <- numeric(20)
+  for (r in 1:20) {
+    shuffled <- test
+    shuffled[[v]] <- sample(shuffled[[v]])
+    drops[r] <- base_auc - roc_auc(y_test, predict(model, shuffled, type = "prob")[[positive]])
+  }
+  imp <- rbind(imp, data.frame(Predictor = v, AUC_drop = mean(drops), SD = sd(drops)))
+}
+imp <- imp[order(-imp$AUC_drop), ]
+rownames(imp) <- NULL
+ggplot(imp, aes(AUC_drop, reorder(pretty_name(Predictor), AUC_drop))) +
+  geom_vline(xintercept = 0, colour = grey) +
+  geom_segment(aes(x = 0, xend = AUC_drop, yend = reorder(pretty_name(Predictor), AUC_drop)), colour = teal) +
+  geom_point(size = 2.5, colour = navy) +
+  labs(x = "Drop in test ROC AUC when the predictor is shuffled", y = NULL) + theme_minimal()
+```
+
+## Odds ratios from the logistic regression
+
+The logistic regression is the most interpretable model, so its odds ratios help to read the direction of
+each association (above 1 = higher odds of being unemployed than the reference level).
+
+```{r odds-ratios}
+co <- summary(models[["Logistic regression"]]$finalModel)$coefficients
+# caret's first level is "Unemployed", so glm models P(Employed): flip the sign
+odds <- data.frame(Term = rownames(co), Odds_ratio = exp(-co[, 1]),
+                   Lower_95 = exp(-co[, 1] - 1.96 * co[, 2]), Upper_95 = exp(-co[, 1] + 1.96 * co[, 2]))
+odds <- odds[odds$Term != "(Intercept)", ]
+rownames(odds) <- NULL
+nice_table(transform(odds, Odds_ratio = sprintf("%.2f", Odds_ratio), Lower_95 = sprintf("%.2f", Lower_95),
+                     Upper_95 = sprintf("%.2f", Upper_95)), "Odds of being unemployed (logistic regression)")
+```
+
+## Sensitivity: without sex, and with unseen areas
+
+The locked model is refitted with its locked tuning (no new tuning): once **without sex**, and once with
+folds that hold out whole **survey areas (PSUs)**.
+
+```{r sensitivity}
+refit <- function(preds, index, index_out) {
+  ctrl <- trainControl(method = "cv", index = index, indexOut = index_out, classProbs = TRUE,
+                       summaryFunction = twoClassSummary, allowParallel = TRUE,
+                       sampling = if (lock$strategy == "none") NULL else lock$strategy)
+  extra <- list()
+  if (lock$method == "ranger") extra <- list(num.trees = 500, num.threads = 1)
+  if (lock$method == "gbm") extra <- list(verbose = FALSE, distribution = model$finalModel$distribution$name)
+  if (lock$method == "glm") extra <- list(family = "binomial")
+  if (lock$method %in% c("glmnet", "knn", "svmLinear")) extra <- list(preProcess = c("center", "scale"))
+  set.seed(project_seed)
+  m <- do.call(caret::train, c(list(as.formula(paste("employment_status ~", paste(preds, collapse = " + "))),
+                                    data = train, method = lock$method, metric = "ROC", trControl = ctrl,
+                                    tuneGrid = if (lock$method == "glm") NULL else lock$best_tune), extra))
+  m$resample$ROC
+}
+cl <- makePSOCKcluster(n_cores); registerDoParallel(cl)
+auc_locked <- models[[lock$winner]]$resample$ROC
+auc_no_sex <- refit(setdiff(lock$predictors, "sex"), index_hh, index_out_hh)
+auc_psu    <- refit(lock$predictors, index_psu, index_out_psu)
+stopCluster(cl)
+sens <- data.frame(Check = c("Locked model (household folds)", "Without sex (household folds)",
+                             "Locked model (PSU folds: unseen areas)"),
+                   Mean_CV_ROC = c(mean(auc_locked), mean(auc_no_sex), mean(auc_psu)),
+                   SD_CV_ROC = c(sd(auc_locked), sd(auc_no_sex), sd(auc_psu)))
+sens$Difference_vs_locked <- sens$Mean_CV_ROC - sens$Mean_CV_ROC[1]
+nice_table(transform(sens, Mean_CV_ROC = f3(Mean_CV_ROC), SD_CV_ROC = f3(SD_CV_ROC),
+                     Difference_vs_locked = sprintf("%+.3f", Difference_vs_locked)), "Sensitivity checks")
+```
+
+# Failure tests
+
+Good checks must also **reject** bad input. Each test below feeds a broken input to a check and expects an
+error.
+
+```{r failure-tests}
+support <- table(train$age, train$education_level)
+check_profile <- function(age, education) {          # the same rule the web app uses
+  check_that(age >= min(train$age) && age <= max(train$age), "age inside the youth range")
+  check_that(education %in% levels(train$education_level), "known education level")
+  check_that(support[as.character(age), education] >= 5, "age-education combination seen in training")
+}
+expect_failure <- function(name, code) {
+  failed <- tryCatch({ suppressMessages(capture.output(code)); FALSE }, error = function(e) TRUE)
+  if (!failed) stop("FAILURE TEST NOT PASSED: ", name)
+  data.frame(Test = name, Result = "Rejected as expected")
+}
+failure_tests <- rbind(
+  expect_failure("Missing household id", { d <- df; d$household_id[5] <- NA; check_that(!anyNA(d$household_id), "ids") }),
+  expect_failure("Household in train and test", { b <- test; b$household_id[1] <- train$household_id[1]
+                                                  check_that(!any(train$household_id %in% b$household_id), "disjoint") }),
+  expect_failure("Identifier used as predictor", check_that(!any(c("age", "household_id") %in%
+                                                                 c("household_id", "psu_id", "person_key")), "no ids")),
+  expect_failure("Impossible input: age 35", check_profile(35, "Primary")),
+  expect_failure("Impossible input: 16-year-old with university", check_profile(16, "University")),
+  expect_failure("Unknown education level", check_profile(22, "PhD")))
+check_profile(22, "Upper secondary")                 # a real profile passes
+nice_table(failure_tests, "Failure tests")
+```
+
+# Exports
+
+## Numbers, tables and chart data for the report
+
+```{r export-report}
+p1 <- function(x) sprintf("%.1f\\%%", 100 * x)
+get_ci <- function(m, col = "Estimate") ci[ci$Metric == m, col]
+winner_row <- leaderboard[leaderboard$Winner, ]
+best_row   <- leaderboard[leaderboard$Model != "Dummy (majority)", ][1, ]
+tr <- fold_check[fold_check$Partition == "Train", ]; te <- fold_check[fold_check$Partition == "Test", ]
+macros <- c(
+  nTrain = n0(tr$Records), nTest = n0(te$Records), hhTrain = n0(tr$Households), hhTest = n0(te$Households),
+  prevTrain = p1(tr$Prevalence), prevTest = p1(te$Prevalence), unempTest = n0(te$Unemployed),
+  empTest = n0(te$Records - te$Unemployed),
+  chosenEdu = tm$step_a$Education[tm$step_a$Chosen], chosenGeo = "province", nPredictors = length(lock$predictors),
+  strategy = lock$strategy, winner = lock$winner, calibration = lock$calibration, threshold = lock$threshold,
+  lockedAt = lock$locked_at, candidates = paste(candidates, collapse = ", "), nCandidates = length(candidates),
+  cvWinner = f3(winner_row$CV_ROC), cvWinnerSD = f3(winner_row$CV_ROC_SD), cvBestModel = best_row$Model,
+  cvBest = f3(best_row$CV_ROC), cvDummy = f3(leaderboard$CV_ROC[leaderboard$Model == "Dummy (majority)"]),
+  oofRecall = p1(oof_perf$Recall), oofPrecision = p1(oof_perf$Precision), oofFone = p1(oof_perf$F1),
+  brierNoneOOF = f3(cal_table$Crossfit_Brier[cal_table$Method == "none"]),
+  brierChosenOOF = f3(cal_table$Crossfit_Brier[cal_table$Method == lock$calibration]),
+  testAUC = f3(get_ci("ROC_AUC")), testAUClo = f3(get_ci("ROC_AUC", "Lower_95")), testAUChi = f3(get_ci("ROC_AUC", "Upper_95")),
+  testAP = f3(get_ci("AP")), testAPlo = f3(get_ci("AP", "Lower_95")), testAPhi = f3(get_ci("AP", "Upper_95")),
+  testBrier = f3(get_ci("Brier")),
+  testRecall = p1(get_ci("Recall")), testRecalllo = p1(get_ci("Recall", "Lower_95")), testRecallhi = p1(get_ci("Recall", "Upper_95")),
+  testSpec = p1(get_ci("Specificity")), testSpeclo = p1(get_ci("Specificity", "Lower_95")),
+  testSpechi = p1(get_ci("Specificity", "Upper_95")),
+  testPrec = p1(get_ci("Precision")), testPreclo = p1(get_ci("Precision", "Lower_95")), testPrechi = p1(get_ci("Precision", "Upper_95")),
+  testFone = p1(get_ci("F1")), testBalAcc = p1(get_ci("Balanced_accuracy")), testAcc = p1(get_ci("Accuracy")),
+  TP = n0(final$TP), FN = n0(final$FN), FP = n0(final$FP), TN = n0(final$TN), flagged = n0(final$TP + final$FP),
+  calSlope = sprintf("%.2f", cal_test$Calibration_slope), calIntercept = sprintf("%.2f", cal_test$Calibration_intercept),
+  meanPred = p1(cal_test$Mean_predicted), obsRate = p1(cal_test$Observed_rate),
+  nAlgorithms = length(order_simple), nComparisons = nrow(diffs), nHolmSig = sum(diffs$p_Holm < 0.05),
+  holmSigModels = paste(gsub(paste(lock$winner, "minus "), "", diffs$Comparison[diffs$p_Holm < 0.05]), collapse = " and "),
+  topPredictor = pretty_name(imp$Predictor[1]), secondPredictor = pretty_name(imp$Predictor[2]),
+  thirdPredictor = pretty_name(imp$Predictor[3]),
+  noSexDiff = sprintf("%+.3f", sens$Difference_vs_locked[2]), psuCV = f3(sens$Mean_CV_ROC[3]),
+  psuDiff = sprintf("%+.3f", sens$Difference_vs_locked[3]),
+  aucFemale = f3(sub$ROC_AUC[sub$Group == "Female"]), aucMale = f3(sub$ROC_AUC[sub$Group == "Male"]),
+  recallFemale = p1(sub$Recall[sub$Group == "Female"]), recallMale = p1(sub$Recall[sub$Group == "Male"]),
+  aucUrban = f3(sub$ROC_AUC[sub$Group == "Urban"]), aucRural = f3(sub$ROC_AUC[sub$Group == "Rural"]),
+  ppv = p1(final$TP / (final$TP + final$FP)), npv = p1(final$TN / (final$TN + final$FN)),
+  missRate = p1(final$FN / (final$TP + final$FN)), falseAlarmRate = p1(final$FP / (final$FP + final$TN)))
+lines <- "% Generated by Scripts/02_Modelling.Rmd - do not edit by hand"
+for (k in names(macros)) lines <- c(lines, paste0("\\newcommand{\\", k, "}{", gsub("&", "\\\\&", macros[[k]]), "\\xspace}"))
+writeLines(lines, "Report/numbers_model.tex")
+
+# Group members for the report cover
+members <- read.csv(file.path(data_dir, "group_members.csv"), check.names = FALSE)
+writeLines(sprintf("{%s} & {%s}\\\\", members[[1]], members[[2]]), file.path(tab_dir, "group_members.tex"))
+
+# Tables
+write_tex_table(data.frame(Education = tm$step_a$Education, `Elastic net` = f3(tm$step_a$Elastic_net),
+                           `Random forest` = f3(tm$step_a$Random_forest), Mean = f3(tm$step_a$Mean_CV_ROC),
+                           Chosen = ifelse(tm$step_a$Chosen, "$\\checkmark$", ""), check.names = FALSE),
+                "stepA.tex", "lrrrc")
+write_tex_table(data.frame(Strategy = tm$step_b$Strategy, Model = tm$step_b$Model, `CV ROC AUC` = f3(tm$step_b$CV_ROC),
+                           `OOF AP` = f3(tm$step_b$OOF_AP), `OOF Brier` = f3(tm$step_b$OOF_Brier), check.names = FALSE),
+                "stepB.tex", "llrrr")
+tc <- merge(leaderboard, comparison, by = "Model")
+tc <- tc[order(-tc$CV_ROC), ]
+bold_winner <- function(x, is_winner) ifelse(is_winner, paste0("\\textbf{", x, "}"), x)
+write_tex_table(data.frame(Model = bold_winner(tc$Model, tc$Winner),
+                           `CV ROC AUC (SD)` = paste0(f3(tc$CV_ROC), " (", f3(tc$CV_ROC_SD), ")"),
+                           `CV AP` = f3(tc$OOF_AP), `Test ROC AUC` = f3(tc$Test_ROC_AUC), `Test AP` = f3(tc$Test_AP),
+                           check.names = FALSE), "leaderboard.tex", "lrrrr")
+pc <- data.frame(Model = bold_winner(comparison$Model, comparison$Model == lock$winner),
+                 Accuracy = f3(comparison$Accuracy), AUC = f3(comparison$Test_ROC_AUC), Recall = f3(comparison$Recall),
+                 `Prec.` = f3(comparison$Precision), F1 = f3(comparison$F1), Kappa = f3(comparison$Kappa),
+                 MCC = f3(comparison$MCC), `TT (s)` = sprintf("%.1f", comparison$Train_time_sec), check.names = FALSE)
+pc[is.na(comparison$Precision), c("Prec.", "F1")] <- "--"
+write_tex_table(pc, "pycaret_table.tex", "lrrrrrrrr")
+write_tex_table(data.frame(Model = leaderboard$Model, `Tuned values (best)` = leaderboard$Best_tuning,
+                           `Grid size` = leaderboard$Grid_size, check.names = FALSE), "tuning.tex", "p{3.4cm}p{8.6cm}r")
+labels <- c(ROC_AUC = "ROC AUC", AP = "Average precision", Brier = "Brier score", Recall = "Recall (sensitivity)",
+            Specificity = "Specificity", Precision = "Precision", F1 = "F1", Balanced_accuracy = "Balanced accuracy",
+            Accuracy = "Accuracy")
+pf <- function(x) ifelse(as_pct, p1(x), f3(x))
+write_tex_table(data.frame(Metric = labels[ci$Metric], Estimate = pf(ci$Estimate),
+                           `95\\% interval` = paste(pf(ci$Lower_95), "--", pf(ci$Upper_95)), check.names = FALSE),
+                "test_metrics.tex", "lrr")
+write_tex_table(data.frame(Comparison = gsub(" minus ", " vs ", diffs$Comparison),
+                           `AUC difference` = sprintf("%+.3f", diffs$AUC_difference),
+                           `95\\% interval` = paste(sprintf("%+.3f", diffs$Lower_95), "to", sprintf("%+.3f", diffs$Upper_95)),
+                           `Holm p` = sprintf("%.3f", diffs$p_Holm), check.names = FALSE), "auc_differences.tex", "lrrr")
+write_tex_table(data.frame(Group = sub$Group, Records = n0(sub$N), `Unemp.` = p1(sub$Prevalence),
+                           `ROC AUC (95\\% CI)` = paste0(f3(sub$ROC_AUC), " (", f3(sub$AUC_low), "--", f3(sub$AUC_high), ")"),
+                           Recall = p1(sub$Recall), Specificity = p1(sub$Specificity), Precision = p1(sub$Precision),
+                           `Mean pred.` = p1(sub$Mean_predicted), check.names = FALSE), "subgroups.tex", "lrrrrrrr")
+write_tex_table(data.frame(Check = sens$Check, `Mean CV ROC AUC` = f3(sens$Mean_CV_ROC), SD = f3(sens$SD_CV_ROC),
+                           Difference = sprintf("%+.3f", sens$Difference_vs_locked), check.names = FALSE),
+                "sensitivity.tex", "lrrr")
+write_tex_table(data.frame(Method = cal_table$Method, `Cross-fitted Brier` = sprintf("%.4f", cal_table$Crossfit_Brier),
+                           `Mean predicted` = p1(cal_table$Mean_predicted), Observed = p1(cal_table$Observed_rate),
+                           Intercept = sprintf("%.2f", cal_table$Calibration_intercept),
+                           Slope = sprintf("%.2f", cal_table$Calibration_slope), check.names = FALSE),
+                "calibration_choice.tex", "lrrrrr")
+
+# Chart data for the designed report figures
+cmp <- merge(leaderboard[, c("Model", "CV_ROC", "CV_ROC_SD", "Candidate", "Winner")],
+             comparison[, c("Model", "Test_ROC_AUC")], by = "Model")
+cmp <- cmp[cmp$Model != "Dummy (majority)", ]
+cmp <- cmp[order(cmp$CV_ROC), ]
+write_fig_data(data.frame(Model = cmp$Model, CV = cmp$CV_ROC, SD = cmp$CV_ROC_SD, Test = cmp$Test_ROC_AUC,
+                          Role = ifelse(cmp$Winner, 2, ifelse(cmp$Candidate, 1, 0))), "model_comparison.csv")
+r <- pROC::roc(y01_test == 1, p_winner, levels = c(FALSE, TRUE), direction = "<", quiet = TRUE)
+keep <- unique(round(seq(1, length(r$specificities), length.out = 160)))
+write_fig_data(data.frame(FPR = 1 - r$specificities[keep], TPR = r$sensitivities[keep]), "roc.csv")
+ord <- order(-p_winner)
+pr <- data.frame(Recall = cumsum(y01_test[ord]) / sum(y01_test), Precision = cumsum(y01_test[ord]) / seq_along(ord))
+pr <- pr[seq(20, nrow(pr), length.out = 160), ]               # the first ranks are too noisy to read
+write_fig_data(pr, "pr.csv")
+write_fig_data(data.frame(FPR = 1 - final$Specificity, TPR = final$Recall, Precision = final$Precision,
+                          Prevalence = final$Prevalence, Threshold = lock$threshold), "operating_point.csv")
+write_fig_data(rel[rel$Version == ifelse(lock$calibration == "none", "Uncalibrated", "Calibrated"),
+                   c("Mean_predicted", "Observed", "Records")], "calibration.csv")
+# precision is undefined when no record is flagged (high cut-offs): keep only cut-offs where every metric exists
+write_fig_data(na.omit(thr_table[, c("Threshold", "Recall", "Precision", "F1", "Specificity")]), "threshold.csv")
+write_fig_data(data.frame(Group = sub$Group, AUC = sub$ROC_AUC, AUC_lo = sub$AUC_low, AUC_hi = sub$AUC_high,
+                          Recall = sub$Recall, Recall_lo = sub$Recall_low, Recall_hi = sub$Recall_high,
+                          Spec = sub$Specificity, Spec_lo = sub$Spec_low, Spec_hi = sub$Spec_high), "subgroups.csv")
+write_fig_data(data.frame(Predictor = pretty_name(rev(imp$Predictor)), Drop = rev(imp$AUC_drop), SD = rev(imp$SD)),
+               "importance.csv")
+bins <- cut(p_winner, seq(0, 1, by = 0.02), include.lowest = TRUE)
+score_hist <- as.data.frame(table(Bin = bins, Actual = y_test))
+score_hist$Bin_start <- (as.numeric(score_hist$Bin) - 1) * 0.02
+score_hist <- score_hist[score_hist$Bin_start <= max(p_winner) + 0.02, c("Bin_start", "Actual", "Freq")]
+hist_wide <- data.frame(Bin = unique(score_hist$Bin_start) + 0.01)
+for (a in c("Employed", "Unemployed")) {
+  f <- score_hist$Freq[score_hist$Actual == a]
+  hist_wide[[a]] <- f / sum(f)
+}
+write_fig_data(hist_wide, "score_hist.csv")
+cat("Report files written\n")
+```
+
+## Everything the web app needs (`App/assets` and `App/model`)
+
+The app receives **aggregated tables** and the locked model with every training record removed.
+
+```{r export-app}
+app_model <- models[[lock$winner]]
+app_model$trainingData <- NULL; app_model$pred <- NULL; app_model$resampledCM <- NULL
+app_model$control$index <- NULL; app_model$control$indexOut <- NULL
+app_model$finalModel$predictions <- NULL; app_model$finalModel$inbag.counts <- NULL
+
+calibration <- list(method = lock$calibration)               # stored as numbers, not as a function
+if (lock$calibration == "Platt") {
+  calibration$coef <- coef(glm(y01 ~ qlogis(pmin(pmax(score, 1e-6), 1 - 1e-6)), family = binomial))
+}
+if (lock$calibration == "isotonic") {
+  grid <- seq(0, 1, by = 0.005)
+  calibration$grid <- data.frame(score = grid, probability = lock$calibrator(grid))
+}
+support <- as.data.frame(table(Age = train$age, Education = train$education_level))
+support$Allowed <- support$Freq >= 5
+support$Freq <- NULL
+
+bundle <- list(model = app_model, winner = lock$winner, predictors = lock$predictors,
+               levels = lapply(train[lock$predictors], function(x) if (is.factor(x)) levels(x) else NULL),
+               ranges = lapply(train[lock$predictors], function(x) if (is.numeric(x)) range(x) else NULL),
+               calibration = calibration, threshold = lock$threshold, support = support,
+               base_rate = mean(train$employment_status == positive),
+               ppv = final$TP / (final$TP + final$FP), npv = final$TN / (final$TN + final$FN),
+               locked_at = lock$locked_at)
+check_that(is.null(bundle$model$trainingData) && is.null(bundle$model$pred) && is.null(bundle$model$finalModel$predictions),
+           "the app model contains no training records")
+p_slim <- predict(bundle$model, test[1:50, lock$predictors], type = "prob")[[positive]]
+check_that(isTRUE(all.equal(lock$calibrator(p_slim), p_winner[1:50], tolerance = 1e-8)),
+           "the slim app model gives the same predictions as the locked model")
+
+roc_pts <- NULL
+for (name in names(scores)) {
+  rr <- pROC::roc(y_test == positive, scores[[name]], levels = c(FALSE, TRUE), direction = "<", quiet = TRUE)
+  k <- unique(round(seq(1, length(rr$specificities), length.out = 150)))
+  roc_pts <- rbind(roc_pts, data.frame(Model = name, FPR = 1 - rr$specificities[k], TPR = rr$sensitivities[k]))
+}
+
+eda_tables <- readRDS(file.path(data_dir, "app_eda_tables.rds"))
+app_tables <- c(eda_tables, list(
+  board = leaderboard, test_all = comparison, folds = fold_auc, roc_pts = roc_pts,
+  hist_tab = score_hist, ci = ci, cm = cm, thr = thr_table, subg = sub, imp = imp, sens = sens, diffs = diffs,
+  rel = rel, protocol = protocol))
+
+# The app (App/app.R) reads one CSV per table from App/assets and the model from App/model
+app_files <- c(eda_rates = "eda_rates.csv", eda_dist = "eda_distribution.csv", eda_pairs = "eda_pairs.csv",
+               level_order = "eda_level_order.csv", flow = "sample_flow.csv", members = "group_members.csv",
+               board = "stepC_cv_leaderboard.csv", test_all = "test_all_models.csv", folds = "stepC_fold_auc.csv",
+               roc_pts = "test_roc_points.csv", hist_tab = "test_score_histogram.csv",
+               ci = "test_winner_metrics_ci.csv", cm = "test_confusion_matrix.csv", thr = "threshold_curve_oof.csv",
+               subg = "test_subgroups.csv", imp = "permutation_importance.csv", sens = "sensitivity_checks.csv",
+               diffs = "test_auc_differences.csv", rel = "test_reliability.csv", protocol = "locked_protocol.csv")
+dir.create("App/assets", recursive = TRUE, showWarnings = FALSE)
+dir.create("App/model", recursive = TRUE, showWarnings = FALSE)
+for (nm in names(app_files)) {
+  write.csv(app_tables[[nm]], file.path("App/assets", app_files[[nm]]), row.names = FALSE)
+}
+saveRDS(bundle, "App/model/locked_model.rds")
+cat("App/assets:", length(app_files), "tables;  App/model/locked_model.rds:",
+    round(file.size("App/model/locked_model.rds") / 1e6, 1), "MB\n")
+```
+
+```{r session, echo = FALSE}
+cat("Finished:", format(Sys.time()), "-", R.version.string)
+```

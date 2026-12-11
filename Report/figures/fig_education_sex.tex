@@ -1,0 +1,29 @@
+% Unemployed share by education level and sex, 95% household-bootstrap intervals
+\pgfplotstableread[col sep=comma]{figure_data/education_sex.csv}\tbles
+\begin{tikzpicture}
+\begin{axis}[report, width=14cm, height=6.2cm, ymajorgrids, ymin=0, ymax=0.30, ytick={0,0.05,...,0.30}, pct y,
+  xtick=data, xticklabels from table={\tbles}{Education}, enlarge x limits={abs=0.55},
+  xticklabel style={text width=2.4cm, align=center, font=\sffamily\scriptsize},
+  ylabel={Share of records unemployed},
+  legend style={at={(0,1.03)}, anchor=south west, legend columns=-1, /tikz/every even column/.append style={column sep=10pt}}]
+  \addplot[coral, only marks, mark=*, mark size=3pt, error bars/.cd, y dir=both, y explicit,
+           error bar style={line width=1.4pt, coral!70}, error mark=none]
+    table[x expr=\coordindex-0.14, y=Female, y error plus expr=\thisrow{Female_hi}-\thisrow{Female},
+          y error minus expr=\thisrow{Female}-\thisrow{Female_lo}] {\tbles};
+  \addlegendentry{Women}
+  \addplot[navy, only marks, mark=*, mark size=3pt, error bars/.cd, y dir=both, y explicit,
+           error bar style={line width=1.4pt, navy!60}, error mark=none]
+    table[x expr=\coordindex+0.14, y=Male, y error plus expr=\thisrow{Male_hi}-\thisrow{Male},
+          y error minus expr=\thisrow{Male}-\thisrow{Male_lo}] {\tbles};
+  \addlegendentry{Men}
+  % value labels
+  \addplot[only marks, mark=none, nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}\%},
+           nodes near coords style={font=\sffamily\tiny\bfseries, text=coral, anchor=east, xshift=-3pt}, point meta=explicit]
+    table[x expr=\coordindex-0.14, y=Female, meta expr=\thisrow{Female}*100] {\tbles};
+  \addplot[only marks, mark=none, nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}\%},
+           nodes near coords style={font=\sffamily\tiny\bfseries, text=navy, anchor=west, xshift=3pt}, point meta=explicit]
+    table[x expr=\coordindex+0.14, y=Male, meta expr=\thisrow{Male}*100] {\tbles};
+  \draw[muted, dashed, line width=0.6pt] ({rel axis cs:0,0}|-{axis cs:0,\overallShare}) -- ({rel axis cs:1,0}|-{axis cs:0,\overallShare})
+    node[pos=1, anchor=south east, font=\sffamily\tiny, text=muted] {all records};
+\end{axis}
+\end{tikzpicture}

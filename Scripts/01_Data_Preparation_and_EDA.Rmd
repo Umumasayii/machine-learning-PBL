@@ -1,0 +1,617 @@
+---
+title: "Part 1 - Data Preparation and Exploratory Data Analysis"
+subtitle: "Youth unemployment in Rwanda (Labour Force Survey 2025) - Machine Learning PBL, University of Rwanda"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: flatly
+    code_folding: show
+---
+
+```{r setup, include = FALSE}
+# Every path below is relative to the project folder (the folder that holds Data, Scripts, Report)
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center",
+                      fig.width = 7, fig.height = 4, dpi = 110)
+```
+
+> **What this file does.** It turns the raw NISR survey file into a clean dataset of young people in the
+> labour force, checks it, and explores who is unemployed. It writes:
+>
+> * `Data/model_data.rds` and `Data/eda_data.rds` - the clean records (**private**, never shared);
+> * `Report/numbers_data.tex`, `Report/tables/` and `Report/figure_data/` - numbers, tables and chart data for the report;
+> * `Data/app_eda_tables.rds` - **aggregated** tables for the web app (small groups suppressed).
+>
+> Run it first, then `02_Modelling.Rmd`. Knit it in RStudio, or run
+> `rmarkdown::render("Scripts/01_Data_Preparation_and_EDA.Rmd", output_dir = "Report")`.
+
+# Setup
+
+```{r packages}
+library(dplyr)
+library(haven)      # reads the Stata (.dta) file
+library(forcats)    # tools for categorical variables
+library(stringr)
+library(ggplot2)
+library(knitr)
+library(kableExtra) # nicer tables in this document
+```
+
+```{r settings}
+raw_file <- "Data/RW_LFS2025.dta"                         # original NISR microdata (private)
+if (!file.exists(raw_file)) raw_file <- "../Data/RW_LFS2025.dta"
+data_dir <- "Data"
+tab_dir  <- "Report/tables"        # LaTeX tables for the report
+fig_dir  <- "Report/figure_data"   # small CSV files the report figures are drawn from
+for (d in c(tab_dir, fig_dir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+
+project_seed <- 2025               # one seed for the whole project
+positive <- "Unemployed"           # the class we want to find
+negative <- "Employed"
+min_cell <- 30                     # groups with fewer records are never shown (unstable and private)
+
+# Colours used in every chart and table
+navy <- "#1F3A5F"; teal <- "#2A9D8F"; coral <- "#C8553D"; grey <- "#7B8794"
+```
+
+A few small helper functions keep the rest of the file short.
+
+```{r helpers}
+# Stop with a clear message when a check fails
+check_that <- function(ok, message) {
+  if (!isTRUE(ok)) stop("CHECK FAILED: ", message, call. = FALSE)
+  cat("  [ok]", message, "\n")
+}
+
+pct <- function(x, digits = 1) ifelse(is.na(x), "-", sprintf(paste0("%.", digits, "f%%"), 100 * x))
+n0  <- function(x) format(round(x), big.mark = ",")
+
+# A clean table for this document: navy header, light stripes
+nice_table <- function(d, caption = NULL, ...) {
+  kable(d, caption = caption, format.args = list(big.mark = ","), ...) %>%
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE,
+                  position = "left") %>%
+    row_spec(0, bold = TRUE, color = "white", background = navy)
+}
+
+# The same table for the LaTeX report (colours are defined in the report preamble)
+write_tex_table <- function(d, file, align) {
+  esc <- function(x) gsub("([&%#_])", "\\\\\\1", as.character(x))
+  header <- paste0("\\rowcolor{navy}", paste(paste0("\\textcolor{white}{\\textbf{", esc(names(d)), "}}"),
+                                              collapse = " & "), " \\\\")
+  out <- c("\\sffamily\\footnotesize", "\\rowcolors{2}{white}{zebra}",
+           paste0("\\begin{tabular}{", align, "}"), "\\toprule", header, "\\midrule")
+  for (i in seq_len(nrow(d))) out <- c(out, paste(paste(esc(unlist(d[i, ])), collapse = " & "), "\\\\"))
+  writeLines(c(out, "\\bottomrule", "\\end{tabular}"), file.path(tab_dir, file))
+}
+
+# Chart data for the report figures: plain CSV, text made safe for LaTeX
+write_fig_data <- function(d, file) {
+  for (v in names(d)) if (is.character(d[[v]]) || is.factor(d[[v]])) {
+    d[[v]] <- gsub("&", "and", gsub("[%#_$,]", " ", as.character(d[[v]])))
+  }
+  write.csv(d, file.path(fig_dir, file), row.names = FALSE, quote = FALSE, na = "nan")   # pgfplots skips nan
+}
+```
+
+# Data preparation
+
+## Read the raw file and check the survey keys
+
+The survey interviews **households** inside **primary sampling units (PSUs)**. These keys are never
+predictors, but we need them later to keep households together when we split the data.
+
+```{r read-raw}
+raw <- read_dta(raw_file)
+
+check_that(all(c("HHID", "PSU_NO", "status1") %in% names(raw)), "household id, PSU id and outcome exist")
+check_that(!anyNA(raw$HHID) && !anyNA(raw$PSU_NO), "no missing household or PSU id")
+check_that(all(tapply(raw$PSU_NO, raw$HHID, function(x) length(unique(x))) == 1),
+           "each household belongs to exactly one PSU")
+check_that(length(unique(raw$LFS_year)) == 1, "one survey year only")
+```
+
+## From all persons to the analytical sample
+
+We keep youth aged 16-30 (the NISR youth definition) who are **in the labour force**, i.e. employed or
+unemployed. Each step is recorded so the sample flow can be reported.
+
+```{r sample-flow}
+flow  <- data.frame(Step = "Raw LFS 2025 person records", Records = nrow(raw))
+
+youth <- raw %>% filter(A04 >= 16, A04 <= 30)
+flow  <- rbind(flow, data.frame(Step = "Aged 16-30 (NISR youth definition)", Records = nrow(youth)))
+
+# Exact duplicates are identical on all columns (distinct() is fast on wide data)
+n_before    <- nrow(youth)
+youth       <- distinct(youth)
+n_exact_dup <- n_before - nrow(youth)
+flow  <- rbind(flow, data.frame(Step = paste0("Exact duplicates removed (", n_exact_dup, ")"), Records = nrow(youth)))
+
+status_labels <- attr(raw$status1, "labels")
+youth <- youth %>% filter(status1 %in% status_labels[c("Employed", "Unemployed")])
+flow  <- rbind(flow, data.frame(Step = "In the labour force (employed or unemployed)", Records = nrow(youth)))
+
+n_missing_school <- sum(is.na(youth$indb1))
+youth <- youth %>% filter(!is.na(indb1))
+flow  <- rbind(flow, data.frame(Step = paste0("Years of schooling recorded (", n_missing_school, " removed)"),
+                                Records = nrow(youth)))
+nice_table(flow, "Sample flow")
+```
+
+The same household (and often the same person) was interviewed in several quarters. The file has no
+person id, so we build a "signature" (household + sex + birth year + birth month + relationship to the head)
+to count likely repeats. It is used only for checks.
+
+```{r person-signature}
+youth$person_key <- paste(youth$HHID, youth$A01, youth$A03Y, youth$A03M, youth$A02, sep = "_")
+n_persons_est <- length(unique(youth$person_key))
+```
+
+## Clean labels
+
+One small function cleans the NISR value labels (for example `"4-Employees"` becomes `"Employees"`).
+
+```{r tidy-label}
+tidy_label <- function(x) {
+  x %>%
+    str_replace_all("_", " ") %>%
+    str_remove("^[0-9]+-(?=[A-Za-z])") %>%
+    str_replace_all("\\s*(RWF|RFW|FRW)$", " RWF") %>%
+    str_replace_all(",(?=[A-Za-z])", ", ") %>%
+    str_replace_all("\\s+", " ") %>%
+    str_trim()
+}
+```
+
+## The modelling dataset
+
+The outcome is **employment status**. The candidate predictors are characteristics known *before* the
+outcome (person, education, household and place). Geography is used at **province** level.
+
+```{r model-data}
+model_data <- youth %>%
+  transmute(
+    # group keys (never predictors)
+    household_id = as.character(HHID),
+    psu_id       = as.character(PSU_NO),
+    person_key   = person_key,
+    # outcome
+    employment_status = factor(as.character(as_factor(status1)), levels = c(negative, positive)),
+    # candidate predictors
+    age                    = as.numeric(A04),
+    sex                    = as_factor(A01),
+    education_level        = as_factor(attained),
+    years_of_schooling     = as.numeric(indb1),
+    current_student        = as_factor(B01),
+    residence              = as_factor(Code_UR),
+    province               = as_factor(province),
+    marital_status         = as_factor(A05),
+    tvet_training          = as_factor(B08),
+    disability             = factor(as.numeric(disable), levels = c(0, 1), labels = c("No", "Yes")),
+    household_size         = readr::parse_number(as.character(as_factor(hhsize))),
+    household_relationship = as_factor(A02),
+    field_of_education     = as_factor(indb05),
+    education_track        = as_factor(TVT2),
+    lived_outside_district = as_factor(A15),
+    migration_status       = as_factor(migrant),
+    lighting_source        = as_factor(EN01)
+  ) %>%
+  mutate(across(where(is.factor), ~ fct_relabel(.x, tidy_label)))
+
+# Group rare categories so that every level has enough records
+model_data <- model_data %>%
+  mutate(
+    marital_status = fct_collapse(marital_status,
+      "Married"            = c("Married monogamously", "Married polygamous"),
+      "Living together"    = "Living together",
+      "Previously married" = c("Divorced", "Separated", "Widow/Widower"),
+      "Single"             = "Single"),
+    household_relationship = fct_lump_min(household_relationship, min = 100, other_level = "Other"),
+    education_track = fct_recode(education_track,
+      "General education" = "Completed general", "TVET" = "Completed TVET"),
+    field_of_education = fct_recode(field_of_education,
+      "Engineering and construction" = "engineering, manufacturing and construction",
+      "Social science and business"  = "Social Science business and art"),
+    lighting_source = fct_collapse(lighting_source,
+      "Grid electricity"     = "Electricity from National Grid (EUCL",
+      "Solar or mini-grid"   = c("Private Solar Mini Grid", "Solar lantern",
+                                 "Electricity from Mini Grid(Other distributors)", "Standalone solar system"),
+      "Torch or phone light" = c("Torch (rechargeable or not)/Phone flashlight", "Rechargeable lantern",
+                                 "Rechargeable battery", "Batteries+ bulb"),
+      other_level = "Traditional (candle, firewood, lamp)"),
+    migration_status = fct_na_value_to_level(migration_status, "Non-migrant"),  # question skipped = never moved
+    tvet_training    = fct_na_value_to_level(tvet_training, "Not stated")       # real non-response kept as a level
+  ) %>%
+  droplevels()
+
+# "None" in the NISR attainment variable means "no level completed", not "never attended"
+model_data$education_level <- fct_recode(model_data$education_level, "No level completed" = "None")
+
+predictors_all <- c("age", "sex", "education_level", "years_of_schooling", "current_student", "residence",
+                    "province", "marital_status", "tvet_training", "disability", "household_size",
+                    "household_relationship", "field_of_education", "education_track",
+                    "lived_outside_district", "migration_status", "lighting_source")
+```
+
+## The descriptive dataset
+
+Some questions describe the groups but can **never** be predictors: job quality is asked only to the
+employed and job search only to the unemployed. They are kept in a second dataset for the EDA and the
+dashboard.
+
+```{r eda-data}
+describe <- youth %>%
+  transmute(
+    attending_tvet_now = as_factor(B07), tvet_duration = as_factor(B09), tvet_completed = as_factor(B13),
+    activity_after_tvet = as_factor(B14), nationality = as_factor(A12), reason_for_moving = as_factor(A20),
+    own_use_farming = as_factor(H01), collects_firewood = as_factor(G01A), fetches_water = as_factor(G02A),
+    household_chores = as_factor(G06A), care_work = as_factor(G07A),
+    unemployment_duration = as_factor(UD), ever_worked_before = as_factor(F01A), main_income_source = as_factor(F05),
+    status_in_employment = as_factor(icse18A), occupation = as_factor(indd01), economic_sector = as_factor(main_sect),
+    formal_informal_work = as_factor(IEV2), time_underemployment = as_factor(TRU), usual_hours = as_factor(usualhrs),
+    contract_type = as_factor(D06), social_security = as_factor(D09A), paid_leave = as_factor(D10A),
+    how_job_found = as_factor(D18A), income_band = as_factor(intcash)
+  ) %>%
+  mutate(across(where(is.factor), ~ fct_relabel(.x, tidy_label))) %>%
+  mutate(
+    reason_for_moving  = fct_na_value_to_level(fct_lump_min(reason_for_moving, min = 100, other_level = "Other reason"),
+                                               "Did not move"),
+    main_income_source = fct_lump_min(fct_recode(main_income_source, "Scholarship" = "Schorlaship"),
+                                      min = 50, other_level = "Other source"),
+    how_job_found      = fct_lump_min(how_job_found, min = 100, other_level = "Other method"),
+    unemployment_duration = fct_relevel(unemployment_duration, "Less than 3 months", "Less than 6 months",
+                                        "Less than 12 months", "1 year to less than 2 years", "2 years and above"),
+    usual_hours = fct_relevel(usual_hours, "1-24 hrs", "25-34 hrs", "35-40 hrs", "41-48 hrs", "49-61 hrs",
+                              "62-79 hrs", "80+ hrs"),
+    nationality    = fct_other(nationality, keep = "Rwanda", other_level = "Other nationality"),
+    tvet_duration  = if_else(model_data$tvet_training == "Yes", tvet_duration, NA),
+    tvet_completed = if_else(model_data$tvet_training == "Yes", tvet_completed, NA)
+  )
+
+eda_data <- bind_cols(model_data, describe)
+eda_data$age_group <- cut(eda_data$age, c(15, 19, 24, 30), labels = c("16-19", "20-24", "25-30"))
+```
+
+## Quality checks
+
+```{r checks}
+check_that(!anyNA(model_data$employment_status), "no missing outcome")
+check_that(sum(is.na(model_data[predictors_all])) == 0, "no missing predictor values")
+check_that(all(model_data$age >= 16 & model_data$age <= 30), "all ages within 16-30")
+check_that(nrow(model_data) == tail(flow$Records, 1), "row count matches the sample flow")
+check_that(identical(eda_data$household_id, model_data$household_id), "both datasets hold the same records")
+check_that(all(is.na(eda_data$unemployment_duration[eda_data$employment_status == negative])),
+           "unemployment duration is asked only to the unemployed")
+```
+
+## Data audit, dictionary and excluded variables
+
+```{r audit}
+audit <- data.frame(
+  Item = c("Raw records", "Youth records (16-30)", "Exact duplicates removed", "Missing years of schooling removed",
+           "Final records", "Employed", "Unemployed", "Households", "PSUs", "Households with 2+ records",
+           "Max records per household", "Estimated distinct persons", "Records that repeat a person"),
+  Value = c(nrow(raw), flow$Records[2], n_exact_dup, n_missing_school, nrow(model_data),
+            sum(model_data$employment_status == negative), sum(model_data$employment_status == positive),
+            length(unique(model_data$household_id)), length(unique(model_data$psu_id)),
+            sum(table(model_data$household_id) >= 2), max(table(model_data$household_id)),
+            n_persons_est, nrow(model_data) - n_persons_est))
+nice_table(audit, "Data audit")
+```
+
+```{r dictionary}
+source_var <- c(age = "A04", sex = "A01", education_level = "attained", years_of_schooling = "indb1",
+                current_student = "B01", residence = "Code_UR", province = "province", marital_status = "A05",
+                tvet_training = "B08", disability = "disable", household_size = "hhsize", household_relationship = "A02",
+                field_of_education = "indb05", education_track = "TVT2", lived_outside_district = "A15",
+                migration_status = "migrant", lighting_source = "EN01")
+dictionary <- data.frame(Variable = names(source_var), Source = unname(source_var))
+dictionary$Source_label <- sapply(dictionary$Source, function(v) attr(raw[[v]], "label"))
+dictionary$Type   <- ifelse(sapply(model_data[dictionary$Variable], is.numeric), "Numeric", "Categorical")
+dictionary$Levels <- sapply(dictionary$Variable, function(v) {
+  x <- model_data[[v]]
+  if (is.numeric(x)) paste(range(x), collapse = " to ") else paste(levels(x), collapse = "; ")
+})
+write.csv(dictionary, file.path(data_dir, "data_dictionary.csv"), row.names = FALSE)
+nice_table(dictionary[, c("Variable", "Source", "Type", "Levels")], "The 17 candidate predictors")
+
+leakage <- data.frame(
+  Excluded = c("status1, YUR1, UR1, LU2-LU4, LFPR, employed16, wap16, youngs", "neetyoung, neetyouth",
+               "C01-C26 (work and job-search questions)",
+               "D03A-DS10A, icse18A, indd01, indd03, IEV2, main_sect, isco/isic codes",
+               "usualhrs, usual_h, act_hrs, TRU, TRUR, cash, intcash", "UD, F01A, F01B, F02, F05",
+               "HHID, PSU_NO, QH_NO, lfs_strata, weight2"),
+  Reason = c("Labour-force status or indicators computed from it", "NEET is derived from employment status",
+             "Questions about working or looking for work define the outcome", "Job characteristics exist only for the employed",
+             "Hours and income exist only for the employed", "Asked only to the unemployed or inactive",
+             "Identifiers and survey keys: used only for grouping"))
+write.csv(leakage, file.path(data_dir, "leakage_audit.csv"), row.names = FALSE)
+nice_table(leakage, "Variables never used as predictors (leakage audit)")
+```
+
+## Save the clean data (private)
+
+```{r save}
+saveRDS(list(data = model_data, predictors_all = predictors_all), file.path(data_dir, "model_data.rds"))
+saveRDS(eda_data, file.path(data_dir, "eda_data.rds"))
+```
+
+# Exploratory data analysis
+
+All numbers describe the **analytical sample** (person-records), not the population of Rwanda: no survey
+weights are used.
+
+```{r eda-start}
+df <- model_data
+df$unemployed <- as.numeric(df$employment_status == positive)
+df$age_group  <- eda_data$age_group
+eda_data$unemployed <- df$unemployed
+overall <- mean(df$unemployed)
+```
+
+The sample has **`r n0(nrow(df))` records** from `r n0(length(unique(df$household_id)))` households, and
+**`r pct(overall)`** are unemployed. A "model" that always answers *Employed* would be `r pct(1 - overall)`
+accurate while finding nobody, so accuracy alone is a poor yardstick in this project.
+
+## Who is unemployed?
+
+```{r rates}
+group_vars <- c(Sex = "sex", `Age group` = "age_group", `Education level` = "education_level",
+                Residence = "residence", Province = "province")
+rates <- NULL
+for (label in names(group_vars)) {
+  v <- group_vars[[label]]
+  for (lev in levels(df[[v]])) {
+    rows <- df[[v]] == lev
+    n <- sum(rows)
+    rates <- rbind(rates, data.frame(Characteristic = label, Group = lev, Records = n,
+                                     Unemployed = sum(df$unemployed[rows]),
+                                     Share = ifelse(n < min_cell, NA, mean(df$unemployed[rows]))))
+  }
+}
+show <- rates
+show$Share <- pct(show$Share)
+nice_table(show[, -1], "Share of records unemployed, by group") %>%
+  pack_rows(index = table(factor(rates$Characteristic, levels = names(group_vars))))
+```
+
+```{r rates-chart, fig.height = 4.8}
+plot_rates <- rates %>%
+  mutate(Characteristic = factor(Characteristic, levels = names(group_vars))) %>%
+  group_by(Characteristic) %>% mutate(Group = reorder(Group, Share)) %>% ungroup()
+ggplot(plot_rates, aes(Share, Group, fill = Share > overall)) +
+  geom_col(width = 0.7) +
+  geom_vline(xintercept = overall, linetype = "dashed", colour = grey) +
+  geom_text(aes(label = pct(Share)), hjust = -0.15, size = 3) +
+  facet_grid(Characteristic ~ ., scales = "free_y", space = "free_y") +
+  scale_fill_manual(values = c(`TRUE` = coral, `FALSE` = teal), guide = "none") +
+  scale_x_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.2))) +
+  labs(x = "Share unemployed", y = NULL, title = "Unemployment is concentrated in some groups") +
+  theme_minimal() + theme(strip.text.y = element_text(angle = 0, face = "bold"))
+```
+
+## Education and sex together
+
+Records from the same household are not independent, so the 95% intervals come from a
+**household-cluster bootstrap**: whole households are resampled 500 times.
+
+```{r education-sex}
+set.seed(project_seed)
+households <- unique(df$household_id)
+rows_by_hh <- split(seq_len(nrow(df)), df$household_id)
+edu_sex <- df %>% group_by(education_level, sex) %>%
+  summarise(Records = n(), Share = mean(unemployed), .groups = "drop")
+boot <- matrix(NA, 500, nrow(edu_sex))
+for (b in 1:500) {
+  d <- df[unlist(rows_by_hh[sample(households, replace = TRUE)], use.names = FALSE), ]
+  for (k in seq_len(nrow(edu_sex))) {
+    boot[b, k] <- mean(d$unemployed[d$education_level == edu_sex$education_level[k] & d$sex == edu_sex$sex[k]])
+  }
+}
+edu_sex$Lower_95 <- apply(boot, 2, quantile, 0.025, na.rm = TRUE)
+edu_sex$Upper_95 <- apply(boot, 2, quantile, 0.975, na.rm = TRUE)
+
+show <- edu_sex
+show$Interval <- paste(pct(show$Lower_95), "to", pct(show$Upper_95))
+show$Share <- pct(show$Share)
+nice_table(show[, c("education_level", "sex", "Records", "Share", "Interval")], "Unemployed share by education and sex",
+           col.names = c("Education level", "Sex", "Records", "Share unemployed", "95% interval"))
+```
+
+## Questions asked to one group only
+
+These describe the employed and the unemployed. They are **not** predictors, because they exist only once
+the outcome is known.
+
+```{r group-questions, results = "asis"}
+share_table <- function(d, var) {
+  d <- d[!is.na(d[[var]]), ]
+  tab <- as.data.frame(table(Level = d[[var]]))
+  tab$Share <- tab$Freq / sum(tab$Freq)
+  tab[tab$Freq >= 10, ]
+}
+panels <- list(duration = c("Unemployed", "unemployment_duration"), income = c("Unemployed", "main_income_source"),
+               status = c("Employed", "status_in_employment"), formal = c("Employed", "formal_informal_work"))
+question_tables <- list()
+for (k in names(panels)) {
+  question_tables[[k]] <- share_table(eda_data[eda_data$employment_status == panels[[k]][1], ], panels[[k]][2])
+  print(nice_table(transform(question_tables[[k]], Share = pct(Share)),
+                   paste0(panels[[k]][1], " records: ", gsub("_", " ", panels[[k]][2]))))
+}
+```
+
+## Are some predictors redundant?
+
+Cramér's V measures how strongly two categorical variables go together (1 = one fully determines the other).
+Nothing is removed here: rule A in the modelling file decides, using training folds only.
+
+```{r redundancy}
+cramer_v <- function(x, y) {
+  tab  <- table(x, y)
+  chi2 <- suppressWarnings(chisq.test(tab, correct = FALSE)$statistic)
+  as.numeric(sqrt(chi2 / (sum(tab) * (min(dim(tab)) - 1))))
+}
+pairs <- list(c("education_level", "years_of_schooling"), c("lived_outside_district", "migration_status"),
+              c("education_level", "education_track"), c("education_level", "field_of_education"),
+              c("age", "marital_status"), c("residence", "lighting_source"), c("province", "residence"))
+redundancy <- NULL
+for (p in pairs) redundancy <- rbind(redundancy, data.frame(`Variable 1` = p[1], `Variable 2` = p[2],
+                                                            `Cramer's V` = round(cramer_v(df[[p[1]]], df[[p[2]]]), 3),
+                                                            check.names = FALSE))
+nice_table(redundancy, "Association between pairs of candidate predictors")
+```
+
+# Exports
+
+## Numbers, tables and chart data for the report
+
+Every number in the report text comes from this file (no number is typed by hand).
+
+```{r export-report}
+rate_of <- function(v, g) rates$Share[rates$Characteristic == v & rates$Group == g]
+p1 <- function(x) sprintf("%.1f\\%%", 100 * x)
+a  <- setNames(audit$Value, audit$Item)
+macros <- c(
+  nRaw = n0(a[["Raw records"]]), nYouth = n0(a[["Youth records (16-30)"]]), nDup = a[["Exact duplicates removed"]],
+  nMissSchool = a[["Missing years of schooling removed"]], nRecords = n0(a[["Final records"]]),
+  nEmployed = n0(a[["Employed"]]), nUnemployed = n0(a[["Unemployed"]]), nHouseholds = n0(a[["Households"]]),
+  nPSU = n0(a[["PSUs"]]), nMultiHH = n0(a[["Households with 2+ records"]]), maxPerHH = a[["Max records per household"]],
+  nPersons = n0(a[["Estimated distinct persons"]]), nRepeat = n0(a[["Records that repeat a person"]]),
+  pRepeat = p1(a[["Records that repeat a person"]] / a[["Final records"]]),
+  prevalence = p1(overall), majorityAcc = p1(1 - overall),
+  femaleRate = p1(rate_of("Sex", "Female")), maleRate = p1(rate_of("Sex", "Male")),
+  sexGap = sprintf("%.1f", 100 * (rate_of("Sex", "Female") - rate_of("Sex", "Male"))),
+  upperSecRate = p1(rate_of("Education level", "Upper secondary")),
+  noLevelRate = p1(rate_of("Education level", "No level completed")),
+  universityRate = p1(rate_of("Education level", "University")),
+  urbanRate = p1(rate_of("Residence", "Urban")), ruralRate = p1(rate_of("Residence", "Rural")),
+  youngRate = p1(rate_of("Age group", "16-19")), oldRate = p1(rate_of("Age group", "25-30")),
+  nPredictorsAll = length(predictors_all))
+lines <- "% Generated by Scripts/01_Data_Preparation_and_EDA.Rmd - do not edit by hand"
+for (k in names(macros)) lines <- c(lines, paste0("\\newcommand{\\", k, "}{", macros[[k]], "\\xspace}"))
+writeLines(lines, "Report/numbers_data.tex")
+
+# Tables
+write_tex_table(data.frame(Step = flow$Step, Records = n0(flow$Records)), "sample_flow.tex", "lr")
+write_tex_table(data.frame(Predictor = gsub("_", " ", dictionary$Variable), `NISR variable` = dictionary$Source,
+                           Type = dictionary$Type,
+                           `Levels or range` = gsub(";", ",", dictionary$Levels), check.names = FALSE),
+                "predictors.tex", "p{3.0cm}p{1.5cm}p{1.6cm}p{8.0cm}")
+tex_redundancy <- redundancy
+tex_redundancy[1:2] <- lapply(tex_redundancy[1:2], function(x) gsub("_", " ", x))
+write_tex_table(tex_redundancy, "redundancy.tex", "llr")
+
+# Chart data
+write_fig_data(flow, "sample_flow.csv")
+keys <- c(Sex = "sex", `Age group` = "age", `Education level` = "education", Residence = "residence", Province = "province")
+for (label in names(keys)) {
+  d <- rates[rates$Characteristic == label & !is.na(rates$Share), c("Group", "Records", "Share")]
+  d <- d[order(d$Share), ]
+  d$Above <- as.numeric(d$Share > overall)
+  write_fig_data(d, paste0("rate_", keys[[label]], ".csv"))
+}
+wide <- data.frame(Education = levels(df$education_level))
+for (s in c("Female", "Male")) {
+  e <- edu_sex[edu_sex$sex == s, ]
+  e <- e[match(wide$Education, e$education_level), ]
+  wide[[s]] <- e$Share; wide[[paste0(s, "_lo")]] <- e$Lower_95; wide[[paste0(s, "_hi")]] <- e$Upper_95
+}
+write_fig_data(wide, "education_sex.csv")
+for (k in names(question_tables)) {
+  d <- question_tables[[k]][, c("Level", "Share")]
+  if (k != "duration") d <- d[order(d$Share), ]       # durations keep their natural order
+  write_fig_data(d, paste0("question_", k, ".csv"))
+}
+write_fig_data(data.frame(Share = overall), "overall.csv")
+```
+
+## Aggregated tables for the web app
+
+The app never receives record-level data. These tables contain counts and shares for every combination of
+the dashboard filters (sex, residence, age group). Any group with fewer than `r min_cell` records is
+suppressed, and so is any answer given by fewer than 10 records.
+
+```{r export-app}
+filters <- list(sex = c("All", levels(eda_data$sex)), residence = c("All", levels(eda_data$residence)),
+                age_group = c("All", levels(eda_data$age_group)))
+rate_vars <- c("sex", "age_group", "education_level", "residence", "province", "marital_status",
+               "household_relationship", "current_student", "disability", "field_of_education", "education_track",
+               "tvet_training", "attending_tvet_now", "tvet_completed", "tvet_duration", "activity_after_tvet",
+               "migration_status", "lived_outside_district", "reason_for_moving", "nationality", "lighting_source",
+               "own_use_farming", "collects_firewood", "fetches_water", "household_chores", "care_work")
+dist_vars <- list(Unemployed = c("unemployment_duration", "ever_worked_before", "main_income_source"),
+                  Employed   = c("status_in_employment", "occupation", "economic_sector", "formal_informal_work",
+                                 "time_underemployment", "usual_hours", "contract_type", "social_security",
+                                 "paid_leave", "how_job_found", "income_band"))
+
+eda_rates <- NULL; eda_dist <- NULL
+for (fs in filters$sex) for (fr in filters$residence) for (fa in filters$age_group) {
+  keep <- rep(TRUE, nrow(eda_data))
+  if (fs != "All") keep <- keep & eda_data$sex == fs
+  if (fr != "All") keep <- keep & eda_data$residence == fr
+  if (fa != "All") keep <- keep & eda_data$age_group == fa
+  d <- eda_data[keep, ]
+  key <- data.frame(Sex = fs, Residence = fr, Age_group = fa)
+  eda_rates <- rbind(eda_rates, cbind(key, data.frame(Variable = "all", Level = "All records",
+                                                      Records = nrow(d), Unemployed = sum(d$unemployed))))
+  for (v in rate_vars) {
+    tab <- d[!is.na(d[[v]]), ] %>% group_by(Level = as.character(.data[[v]])) %>%
+      summarise(Records = n(), Unemployed = sum(unemployed), .groups = "drop")
+    eda_rates <- rbind(eda_rates, cbind(key, Variable = v, as.data.frame(tab)))
+  }
+  for (grp in names(dist_vars)) for (v in dist_vars[[grp]]) {
+    x <- d[d$employment_status == grp & !is.na(d[[v]]), ]
+    if (nrow(x) == 0) next
+    tab <- as.data.frame(table(Level = as.character(x[[v]])))
+    names(tab)[2] <- "Records"
+    eda_dist <- rbind(eda_dist, cbind(key, Population = grp, Variable = v, Base = nrow(x), tab))
+  }
+}
+# Suppression of small groups and small answers
+eda_rates$Rate <- ifelse(eda_rates$Records < min_cell, NA, eda_rates$Unemployed / eda_rates$Records)
+eda_rates$Unemployed[eda_rates$Records < min_cell] <- NA
+eda_rates$Records[eda_rates$Records < min_cell]    <- NA
+eda_dist$Share <- ifelse(eda_dist$Base < min_cell | eda_dist$Records < 10, NA, eda_dist$Records / eda_dist$Base)
+eda_dist$Records[eda_dist$Records < 10] <- NA
+eda_dist$Base[eda_dist$Base < min_cell] <- NA
+
+# Two characteristics together (no filters)
+pair_vars <- c("sex", "age_group", "education_level", "residence", "province", "marital_status",
+               "education_track", "tvet_training", "household_relationship", "current_student")
+eda_pairs <- NULL
+for (v1 in pair_vars) for (v2 in setdiff(pair_vars, v1)) {
+  tab <- eda_data %>% group_by(Level_1 = as.character(.data[[v1]]), Level_2 = as.character(.data[[v2]])) %>%
+    summarise(Records = n(), Unemployed = sum(unemployed), .groups = "drop")
+  eda_pairs <- rbind(eda_pairs, cbind(data.frame(Variable_1 = v1, Variable_2 = v2), as.data.frame(tab)))
+}
+eda_pairs$Rate <- ifelse(eda_pairs$Records < min_cell, NA, eda_pairs$Unemployed / eda_pairs$Records)
+eda_pairs$Unemployed[eda_pairs$Records < min_cell] <- NA
+eda_pairs$Records[eda_pairs$Records < min_cell] <- NA
+
+# Natural order of the levels of every variable
+level_order <- NULL
+for (v in unique(c(rate_vars, unlist(dist_vars)))) {
+  lv <- levels(droplevels(as.factor(eda_data[[v]])))
+  level_order <- rbind(level_order, data.frame(Variable = v, Level = lv, Order = seq_along(lv)))
+}
+
+check_that(all(is.na(eda_rates$Rate) | eda_rates$Records >= min_cell) &&
+             all(is.na(eda_dist$Records) | eda_dist$Records >= 10) &&
+             all(is.na(eda_pairs$Rate) | eda_pairs$Records >= min_cell),
+           "suppression holds in every app table")
+
+saveRDS(list(eda_rates = eda_rates, eda_dist = eda_dist, eda_pairs = eda_pairs, level_order = level_order,
+             flow = flow, members = read.csv(file.path(data_dir, "group_members.csv"), check.names = FALSE)),
+        file.path(data_dir, "app_eda_tables.rds"))
+nice_table(data.frame(Table = c("Rates by level", "Answers inside one group", "Two characteristics together"),
+                      Rows = c(nrow(eda_rates), nrow(eda_dist), nrow(eda_pairs))),
+           "Aggregated tables saved for the app")
+```
+
+```{r session, echo = FALSE}
+cat("Finished:", format(Sys.time()), "-", R.version.string)
+```

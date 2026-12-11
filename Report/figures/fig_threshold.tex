@@ -1,0 +1,17 @@
+% How the cut-off was chosen: out-of-fold training predictions (never the test set)
+\pgfplotstableread[col sep=comma]{figure_data/threshold.csv}\tblthr
+\pgfplotstableread[col sep=comma]{figure_data/operating_point.csv}\tblopt
+\pgfplotstablegetelem{0}{Threshold}\of\tblopt \let\cutoff\pgfplotsretval
+\begin{tikzpicture}
+\begin{axis}[report, width=12.5cm, height=5.6cm, xmin=0.05, xmax=0.5, ymin=0, ymax=1, grid=major,
+  xtick={0.1,0.2,...,0.5}, ytick={0,0.25,...,1}, pct y,
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  xlabel={Cut-off (a risk at or above it is classified as Unemployed)}]
+  \addplot[navy, line width=1.3pt] table[x=Threshold, y=Recall] {\tblthr} node[pos=0.97, above, font=\sffamily\tiny\bfseries, text=navy] {Recall};
+  \addplot[gold, line width=1.1pt, dashed] table[x=Threshold, y=Specificity] {\tblthr} node[pos=0.97, below, font=\sffamily\tiny\bfseries, text=gold] {Specificity};
+  \addplot[coral, line width=1.3pt] table[x=Threshold, y=Precision] {\tblthr} node[pos=0.55, above, font=\sffamily\tiny\bfseries, text=coral] {Precision};
+  \addplot[teal, line width=2pt] table[x=Threshold, y=F1] {\tblthr} node[pos=0.97, above, font=\sffamily\tiny\bfseries, text=teal] {$F_1$};
+  \draw[ink, line width=0.8pt] ({axis cs:\cutoff,0}|-{rel axis cs:0,0}) -- ({axis cs:\cutoff,0}|-{rel axis cs:0,1})
+    node[pos=0.97, right, font=\sffamily\tiny\bfseries, text=ink] {locked cut-off \threshold\ (highest $F_1$)};
+\end{axis}
+\end{tikzpicture}
