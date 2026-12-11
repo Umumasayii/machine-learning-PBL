@@ -1,13 +1,14 @@
 % Sample flow: records left after each step
 \pgfplotstableread[col sep=comma]{figure_data/sample_flow.csv}\tblflow
-\begin{tikzpicture}
-\begin{axis}[report, xbar, y dir=reverse, width=9cm, y=0.62cm, bar width=0.38cm,
-  xmin=0, xmax=125000, axis x line=none, ytick={0,...,40}, enlarge y limits={abs=0.55},
-  yticklabels from table={\tblflow}{Step}, yticklabel style={text width=6.2cm, align=right, font=\sffamily\scriptsize},
-  nodes near coords={\pgfmathprintnumber[fixed,1000 sep={\mbox{,}}]{\pgfplotspointmeta}},
-  nodes near coords style={font=\sffamily\scriptsize\bfseries, text=ink, anchor=west, xshift=2pt},
+\begin{tikzpicture}[figframe]
+\begin{axis}[report, xbar, y dir=reverse, scale only axis, width=6.2cm, y=0.68cm, bar width=0.42cm,
+  xmin=0, xmax=125000, axis x line=none, axis y line*=left, y axis line style={draw=ink!60, line width=0.8pt},
+  ytick={0,...,40}, enlarge y limits={abs=0.55},
+  yticklabels from table={\tblflow}{Step}, yticklabel style={text width=6.6cm, align=right, font=\sffamily\footnotesize},
+  nodes near coords={\pgfmathprintnumber[fixed,1000 sep={,}]{\pgfplotspointmeta}},
+  nodes near coords style={font=\sffamily\footnotesize\bfseries, text=ink, anchor=west, xshift=2pt},
   point meta=explicit]
-  \addplot[fill=navy!80, draw=none, bar shift=0pt] table[x=Records, y expr=\coordindex, meta=Records,
+  \addplot[fill=navy!85, draw=none, bar shift=0pt] table[x=Records, y expr=\coordindex, meta=Records,
     restrict expr to domain={\coordindex}{0:3}] {\tblflow};
   \addplot[fill=teal, draw=none, bar shift=0pt] table[x=Records, y expr=\coordindex, meta=Records,
     restrict expr to domain={\coordindex}{4:4}] {\tblflow};

@@ -1,6 +1,6 @@
 % Model comparison: cross-validated ROC AUC (used to choose) and test ROC AUC (after the lock)
 \pgfplotstableread[col sep=comma]{figure_data/model_comparison.csv}\tblcmp
-\begin{tikzpicture}
+\begin{tikzpicture}[figframe]
 \begin{axis}[report, width=10.5cm, y=0.48cm, xmin=0.48, xmax=0.70, xtick={0.50,0.55,...,0.70},
   xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, /pgf/number format/fixed zerofill},
   xmajorgrids, ytick={0,...,40}, yticklabels from table={\tblcmp}{Model}, enlarge y limits={abs=0.6},

@@ -1,10 +1,10 @@
 % Reliability of the predicted probabilities on the test set (10 equal groups)
 \pgfplotstableread[col sep=comma]{figure_data/calibration.csv}\tblcal
-\begin{tikzpicture}
-\begin{axis}[report, width=6.4cm, height=6.4cm, xmin=0, xmax=0.4, ymin=0, ymax=0.4, grid=major,
+\begin{tikzpicture}[figframe]
+\begin{axis}[report, width=6.0cm, height=6.0cm, xmin=0, xmax=0.4, ymin=0, ymax=0.4, grid=major,
   xtick={0,0.1,...,0.4}, ytick={0,0.1,...,0.4}, pct x, pct y,
   xlabel={Mean predicted risk}, ylabel={Observed share unemployed}]
-  \addplot[muted, dashed, domain=0:0.4] {x} node[pos=0.92, above left, rotate=45, font=\sffamily\tiny, text=muted] {perfect calibration};
+  \addplot[muted, dashed, domain=0:0.4] {x} node[pos=0.92, above left, rotate=45, font=\sffamily\scriptsize, text=muted] {perfect calibration};
   \addplot[navy, line width=1pt, mark=*, mark size=2.6pt, mark options={fill=white, line width=1.1pt}]
     table[x=Mean_predicted, y=Observed] {\tblcal};
 \end{axis}

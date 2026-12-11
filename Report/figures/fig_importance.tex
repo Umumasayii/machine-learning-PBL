@@ -1,6 +1,6 @@
 % Permutation importance of the locked model (test set, 20 shuffles per predictor)
 \pgfplotstableread[col sep=comma]{figure_data/importance.csv}\tblimp
-\begin{tikzpicture}
+\begin{tikzpicture}[figframe]
 \begin{axis}[report, width=9cm, y=0.42cm, xmajorgrids, ytick={0,...,40}, enlarge y limits={abs=0.6},
   yticklabels from table={\tblimp}{Predictor}, xlabel={Drop in test ROC AUC when the predictor is shuffled},
   xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}, xmin=-0.005]

@@ -525,18 +525,36 @@ research, not findings of this study.
 \end{itemize}
 
 \subsection{Web application}
-A Shiny web application (folder \texttt{App}, written by \texttt{02\_Modelling.Rmd}) presents the results. It opens on the machine-learning pages:
-an overview, the comparison of all models (table, cross-validation folds, ROC curves, paired differences), the
-locked test result, a cut-off explorer, subgroups and importance, and two prediction pages. The first gives a
-yes/no answer (\emph{Employed} or \emph{Unemployed}) at the locked threshold together with how often such an answer
-was right on the test set (\ppv for \emph{Unemployed}, \npv for \emph{Employed}); the second gives the probability
-of unemployment against the sample average. Both refuse profiles whose age and education combination has fewer than
-five training records, and both are labelled as educational demonstrations, not decisions about real people. A
-\emph{Show more} button adds seven descriptive dashboards (executive summary, who is unemployed, education and
-skills, geography, unemployed youth, employed youth, household and time use). The cut-off explorer uses training
-out-of-fold predictions only, so the test result cannot move the threshold. The app reads only aggregated
-tables (\texttt{App/assets}; groups under 30 records suppressed) and a model object (\texttt{App/model}) from
-which every training record was removed, so it can be published without exposing survey records.
+The results are presented in an interactive Shiny web application, available online at\\[3pt]
+\centerline{\href{https://nbrancal-machine-learning-pbl.share.connect.posit.cloud}{\textcolor{navy}{\faGlobe\ \texttt{https://nbrancal-machine-learning-pbl.share.connect.posit.cloud}}}}\\[3pt]
+What the app can do:
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+\item \textbf{Explain the model.} An overview of the locked model, the comparison of all models (table,
+      cross-validation folds, ROC curves, paired differences), the locked test result, and subgroups and importance.
+\item \textbf{Explore the cut-off.} A cut-off explorer built on training out-of-fold predictions only, so the test
+      result cannot move the threshold.
+\item \textbf{Predict for a profile.} One page gives a yes/no answer (\emph{Employed} or \emph{Unemployed}) at the
+      locked threshold with how often such an answer was right on the test set (\ppv for \emph{Unemployed}, \npv for
+      \emph{Employed}); the other gives the probability of unemployment against the sample average. Both refuse
+      profiles whose age and education combination has fewer than five training records, and both are labelled as
+      educational demonstrations, not decisions about real people.
+\item \textbf{Describe the data.} A \emph{Show more} button adds seven descriptive dashboards (executive summary, who
+      is unemployed, education and skills, geography, unemployed youth, employed youth, household and time use).
+\end{itemize}
+The app uses only aggregated tables (groups under 30 records suppressed) and a model object from which every
+training record was removed, so it can be published without exposing survey records.
+Figure~\ref{fig:app} shows two pages. The \emph{overview} (top) states the question, the locked model
+(\winner) and its headline test results: ROC AUC \testAUC, \testRecall of unemployed records found and \testSpec of
+employed records correctly cleared; the left menu lists every page. The \emph{unemployment risk} page (bottom) has
+the profile inputs grouped as person, education, and place and household; the gauge shows the predicted risk for the
+chosen profile against the sample average, with a plain-language reading below it.
+
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.9pt}
+\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_overview.png}}\\[6pt]
+\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_risk.png}}
+\caption{The deployed web application: the overview page (top) and the unemployment-risk prediction page (bottom).}\label{fig:app}
+\end{figure}
 
 % ================================================================= 6
 \section{Conclusion and Recommendations}

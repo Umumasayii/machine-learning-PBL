@@ -1,19 +1,20 @@
 % Subgroup reliability on the test set with 95% household-bootstrap intervals
 \pgfplotstableread[col sep=comma]{figure_data/subgroups.csv}\tblsub
-\begin{tikzpicture}
-\pgfplotsset{subbase/.style={report, width=4.6cm, y=0.62cm, xmajorgrids, ytick={0,...,40}, enlarge y limits={abs=0.6},
-  y dir=reverse, pct x, xticklabel style={font=\sffamily\tiny}}}
+\begin{tikzpicture}[figframe]
+\pgfplotsset{subbase/.style={report, scale only axis, width=3.6cm, y=0.78cm, xmajorgrids, ytick={0,...,40}, enlarge y limits={abs=0.75},
+  y dir=reverse, pct x, yticklabel style={font=\sffamily\footnotesize\bfseries}}}
 \newcommand{\subpanel}[1]{%
   \addplot[only marks, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={line width=2pt, gridc!60!muted}]
     table[x=#1, y expr=\coordindex, x error plus expr=\thisrow{#1_hi}-\thisrow{#1}, x error minus expr=\thisrow{#1}-\thisrow{#1_lo}] {\tblsub};
   \addplot[only marks, mark=*, mark size=3pt, coral] table[x=#1, y expr=\coordindex, restrict expr to domain={\coordindex}{0:1}] {\tblsub};
   \addplot[only marks, mark=*, mark size=3pt, navy] table[x=#1, y expr=\coordindex, restrict expr to domain={\coordindex}{2:3}] {\tblsub};
   \addplot[only marks, mark=none, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%}, point meta=explicit,
-    nodes near coords style={font=\sffamily\tiny, text=ink, anchor=south, yshift=1pt}] table[x=#1, y expr=\coordindex, meta expr=\thisrow{#1}*100] {\tblsub};}
+    nodes near coords style={font=\sffamily\scriptsize, text=ink, anchor=south, yshift=3pt, font=\sffamily\scriptsize\bfseries}] table[x=#1, y expr=\coordindex, meta expr=\thisrow{#1}*100] {\tblsub};}
 \begin{axis}[subbase, name=s1, xmin=0.55, xmax=0.80, xtick={0.6,0.7,0.8}, panel title={ROC AUC}, yticklabels from table={\tblsub}{Group}]
   \subpanel{AUC} \end{axis}
-\begin{axis}[subbase, name=s2, at={(s1.east)}, anchor=west, xshift=0.6cm, xmin=0.3, xmax=1, xtick={0.4,0.6,0.8,1}, panel title={Recall},
+\begin{axis}[subbase, name=s2, at={(s1.outer east)}, anchor=outer west, xshift=0.55cm, xmin=0.3, xmax=1, xtick={0.4,0.6,0.8,1}, panel title={Recall},
   yticklabels={}] \subpanel{Recall} \end{axis}
-\begin{axis}[subbase, name=s3, at={(s2.east)}, anchor=west, xshift=0.6cm, xmin=0.3, xmax=1, xtick={0.4,0.6,0.8,1}, panel title={Specificity},
+\begin{axis}[subbase, name=s3, at={(s2.outer east)}, anchor=outer west, xshift=0.55cm, xmin=0.3, xmax=1, xtick={0.4,0.6,0.8,1}, panel title={Specificity},
   yticklabels={}] \subpanel{Spec} \end{axis}
+\panelbox{s1} \panelbox{s2} \panelbox{s3}
 \end{tikzpicture}

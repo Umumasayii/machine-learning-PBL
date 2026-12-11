@@ -3,17 +3,21 @@
 \pgfplotstableread[col sep=comma]{figure_data/question_income.csv}\tblqi
 \pgfplotstableread[col sep=comma]{figure_data/question_status.csv}\tblqs
 \pgfplotstableread[col sep=comma]{figure_data/question_formal.csv}\tblqf
-\begin{tikzpicture}
-\pgfplotsset{qbase/.style={hbars=0.5cm, width=3.9cm, xmin=0, xmax=1, axis x line=none, xmajorgrids=false,
-  yticklabel style={text width=2.9cm, align=right, font=\sffamily\scriptsize, inner sep=1pt}}}
-\newcommand{\qbars}[2]{\addplot[xbar, bar width=0.3cm, fill=#2, draw=none]
+\begin{tikzpicture}[figframe]
+\pgfplotsset{qbase/.style={hbars=0.6cm, scale only axis, width=2.5cm, xmin=0, xmax=1, xtick={0,0.5,1},
+  title style={at={(1,1)}, anchor=south east, xshift=0pt},
+  yticklabel style={text width=3.1cm, align=right, inner sep=2pt, font=\sffamily\footnotesize\linespread{0.85}\selectfont}}}
+\newcommand{\qbars}[2]{\addplot[xbar, bar width=0.36cm, fill=#2, draw=none]
   table[x=Share, y expr=\coordindex, meta expr=\thisrow{Share}*100] {#1};}
-\begin{axis}[qbase, name=qd, y dir=reverse, panel title={Unemployed: how long searching}, yticklabels from table={\tblqd}{Level}]
+% top row: unemployed records
+\begin{axis}[qbase, name=qd, y dir=reverse, title={Unemployed: how long searching}, yticklabels from table={\tblqd}{Level}]
   \qbars{\tblqd}{coral} \end{axis}
-\begin{axis}[qbase, name=qi, panel title={Unemployed: main income source}, yticklabels from table={\tblqi}{Level},
-  at={(qd.north east)}, anchor=north west, xshift=4.0cm] \qbars{\tblqi}{coral} \end{axis}
-\begin{axis}[qbase, name=qs, panel title={Employed: status in employment}, yticklabels from table={\tblqs}{Level},
-  at={(qd.below south west)}, anchor=above north west, yshift=-1.0cm] \qbars{\tblqs}{teal} \end{axis}
-\begin{axis}[qbase, name=qf, panel title={Employed: formal or informal job}, yticklabels from table={\tblqf}{Level},
-  at={(qs.north east)}, anchor=north west, xshift=4.0cm] \qbars{\tblqf}{teal} \end{axis}
+\begin{axis}[qbase, name=qi, title={Unemployed: main income source}, yticklabels from table={\tblqi}{Level},
+  at={(qd.outer north east)}, anchor=outer north west, xshift=0.5cm] \qbars{\tblqi}{coral} \end{axis}
+% bottom row: employed records (starts below the taller panel of the top row)
+\begin{axis}[qbase, name=qs, title={Employed: status in employment}, yticklabels from table={\tblqs}{Level},
+  at={(qd.outer south west |- qi.outer south west)}, anchor=outer north west, yshift=-0.9cm] \qbars{\tblqs}{teal} \end{axis}
+\begin{axis}[qbase, name=qf, title={Employed: formal or informal job}, yticklabels from table={\tblqf}{Level},
+  at={(qs.outer north east -| qi.outer north west)}, anchor=outer north west] \qbars{\tblqf}{teal} \end{axis}
+\panelbox{qd} \panelbox{qi} \panelbox{qs} \panelbox{qf}
 \end{tikzpicture}

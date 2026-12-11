@@ -3,21 +3,25 @@
 \pgfplotstableread[col sep=comma]{figure_data/pr.csv}\tblpr
 \pgfplotstableread[col sep=comma]{figure_data/operating_point.csv}\tblop
 \pgfplotstablegetelem{0}{Prevalence}\of\tblop \let\opPrev\pgfplotsretval
-\begin{tikzpicture}
-\begin{axis}[report, name=roc, width=7cm, height=7cm, xmin=0, xmax=1, ymin=0, ymax=1, grid=major,
+\begin{tikzpicture}[figframe]
+\begin{axis}[report, name=roc, scale only axis, width=5.2cm, height=5.0cm, xmin=0, xmax=1, ymin=0, ymax=1, grid=major,
   xtick={0,0.25,...,1}, ytick={0,0.25,...,1}, pct x, pct y,
-  xlabel={False-positive rate}, ylabel={Recall (true-positive rate)}, panel title={ROC curve \textcolor{muted}{\normalfont AUC \testAUC}}]
+  xlabel={False-positive rate}, ylabel={Recall (true-positive rate)},
+  panel title={ROC curve \quad\textcolor{teal!70!black}{\mdseries AUC \testAUC}}]
   \addplot[draw=none, fill=tealsoft] table[x=FPR, y=TPR] {\tblroc} \closedcycle;
-  \addplot[muted, dashed, domain=0:1] {x};
-  \addplot[navy, line width=1.4pt] table[x=FPR, y=TPR] {\tblroc};
-  \addplot[only marks, mark=*, mark size=3pt, coral, nodes near coords={cut-off \threshold}, point meta=explicit symbolic,
-    nodes near coords style={font=\sffamily\tiny\bfseries, text=coral, anchor=north west}] table[x=FPR, y=TPR, meta=Threshold] {\tblop};
+  \addplot[muted, dashed, domain=0:1] {x} node[pos=0.8, below right, font=\sffamily\scriptsize, text=muted] {no skill};
+  \addplot[navy, line width=1.5pt] table[x=FPR, y=TPR] {\tblroc};
+  \addplot[only marks, mark=*, mark size=3.2pt, coral, nodes near coords={cut-off \threshold}, point meta=explicit symbolic,
+    nodes near coords style={font=\sffamily\scriptsize\bfseries, text=coral, anchor=south east, fill=white, inner sep=1.5pt, xshift=-3pt, yshift=2pt}]
+    table[x=FPR, y=TPR, meta=Threshold] {\tblop};
 \end{axis}
-\begin{axis}[report, at={(roc.east)}, anchor=west, xshift=1.6cm, width=7cm, height=7cm, xmin=0, xmax=1, ymin=0, ymax=0.6,
-  grid=major, xtick={0,0.25,...,1}, ytick={0,0.1,...,0.6}, pct x, pct y,
-  xlabel={Recall}, ylabel={Precision}, panel title={Precision--recall curve \textcolor{muted}{\normalfont AP \testAP}}]
-  \addplot[muted, dashed, domain=0:1] {\opPrev} node[pos=0.98, above left, font=\sffamily\tiny, text=muted] {no skill = share unemployed};
-  \addplot[navy, line width=1.4pt] table[x=Recall, y=Precision] {\tblpr};
-  \addplot[only marks, mark=*, mark size=3pt, coral] table[x=TPR, y=Precision] {\tblop};
+\begin{axis}[report, name=pr, at={(roc.outer east)}, anchor=outer west, xshift=0.6cm, scale only axis, width=5.2cm, height=5.0cm,
+  xmin=0, xmax=1, ymin=0, ymax=0.6, grid=major, xtick={0,0.25,...,1}, ytick={0,0.1,...,0.6}, pct x, pct y,
+  xlabel={Recall}, ylabel={Precision},
+  panel title={Precision--recall curve \quad\textcolor{teal!70!black}{\mdseries AP \testAP}}]
+  \addplot[muted, dashed, domain=0:1] {\opPrev} node[pos=0.03, below right, font=\sffamily\scriptsize, text=muted] {no skill = share unemployed};
+  \addplot[navy, line width=1.5pt] table[x=Recall, y=Precision] {\tblpr};
+  \addplot[only marks, mark=*, mark size=3.2pt, coral] table[x=TPR, y=Precision] {\tblop};
 \end{axis}
+\panelbox{roc} \panelbox{pr}
 \end{tikzpicture}
