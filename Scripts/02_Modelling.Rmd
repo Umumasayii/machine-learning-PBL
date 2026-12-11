@@ -19,6 +19,7 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align =
 
 > **What this file does.** It trains and compares 15 classification algorithms (plus a baseline) with
 > **caret**, chooses one with rules written *before* training, locks it, and evaluates it **once** on
+> held-out households.
 
 # Setup
 
@@ -56,7 +57,7 @@ check_that <- function(ok, message) {
 pct <- function(x, digits = 1) ifelse(is.na(x), "-", sprintf(paste0("%.", digits, "f%%"), 100 * x))
 f3  <- function(x) sprintf("%.3f", x)
 n0  <- function(x) format(round(x), big.mark = ",")
-pretty_name <- function(x) tools::toTitleCase(gsub("_", " ", x))
+pretty_name <- function(x) gsub("Tvet", "TVET", tools::toTitleCase(gsub("_", " ", x)))
 
 nice_table <- function(d, caption = NULL, ...) {
   kable(d, caption = caption, format.args = list(big.mark = ","), ...) %>%
@@ -476,7 +477,7 @@ rownames(diffs) <- NULL
 
 show <- comparison
 for (v in c("Accuracy", "Test_ROC_AUC", "Recall", "Precision", "F1", "Kappa", "MCC", "Test_AP", "Brier")) show[[v]] <- f3(show[[v]])
-nice_table(show, "Test-set comparison (PyCaret-style)") %>%
+nice_table(show, "Test-set comparison of all models") %>%
   row_spec(which(comparison$Model == lock$winner), bold = TRUE, background = "#E6F4F1")
 nice_table(transform(diffs, AUC_difference = sprintf("%+.3f", AUC_difference), Lower_95 = sprintf("%+.3f", Lower_95),
                      Upper_95 = sprintf("%+.3f", Upper_95), p_raw = f3(p_raw), p_Holm = f3(p_Holm)),
@@ -711,7 +712,7 @@ pc <- data.frame(Model = bold_winner(comparison$Model, comparison$Model == lock$
                  `Prec.` = f3(comparison$Precision), F1 = f3(comparison$F1), Kappa = f3(comparison$Kappa),
                  MCC = f3(comparison$MCC), `TT (s)` = sprintf("%.1f", comparison$Train_time_sec), check.names = FALSE)
 pc[is.na(comparison$Precision), c("Prec.", "F1")] <- "--"
-write_tex_table(pc, "pycaret_table.tex", "lrrrrrrrr")
+write_tex_table(pc, "test_leaderboard.tex", "lrrrrrrrr")
 write_tex_table(data.frame(Model = leaderboard$Model, `Tuned values (best)` = leaderboard$Best_tuning,
                            `Grid size` = leaderboard$Grid_size, check.names = FALSE), "tuning.tex", "p{3.4cm}p{8.6cm}r")
 labels <- c(ROC_AUC = "ROC AUC", AP = "Average precision", Brier = "Brier score", Recall = "Recall (sensitivity)",
@@ -724,7 +725,7 @@ write_tex_table(data.frame(Metric = labels[ci$Metric], Estimate = pf(ci$Estimate
 write_tex_table(data.frame(Comparison = gsub(" minus ", " vs ", diffs$Comparison),
                            `AUC difference` = sprintf("%+.3f", diffs$AUC_difference),
                            `95\\% interval` = paste(sprintf("%+.3f", diffs$Lower_95), "to", sprintf("%+.3f", diffs$Upper_95)),
-                           `Holm p` = sprintf("%.3f", diffs$p_Holm), check.names = FALSE), "auc_differences.tex", "lrrr")
+                           `Holm p` = ifelse(diffs$p_Holm < 0.001, "< 0.001", sprintf("%.3f", diffs$p_Holm)), check.names = FALSE), "auc_differences.tex", "lrrr")
 write_tex_table(data.frame(Group = sub$Group, Records = n0(sub$N), `Unemp.` = p1(sub$Prevalence),
                            `ROC AUC (95\\% CI)` = paste0(f3(sub$ROC_AUC), " (", f3(sub$AUC_low), "--", f3(sub$AUC_high), ")"),
                            Recall = p1(sub$Recall), Specificity = p1(sub$Specificity), Precision = p1(sub$Precision),

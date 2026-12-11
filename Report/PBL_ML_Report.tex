@@ -31,6 +31,9 @@
 \input{numbers_data.tex}    % Scripts/01_Data_Preparation_and_EDA.Rmd
 \input{numbers_model.tex}   % Scripts/02_Modelling.Rmd
 \input{figures/style.tex}   % the figure style (charts are drawn from figure_data/*.csv)
+% pages holding only figures/tables start at the top (no large gap above them)
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
 
 % ---------------------------------------------------------------- layout
 \setlength{\parindent}{1.5em}
@@ -200,8 +203,11 @@ labour-force status (\texttt{status1}), following the ILO standards \cite{ilo}.
 regression \cite{glmnet}; linear and quadratic discriminant analysis and regularised discriminant analysis; naive
 Bayes; a decision tree; $k$-nearest neighbours; a linear support vector machine; random forest \cite{breiman};
 extremely randomised trees; AdaBoost; and gradient boosting \cite{friedman}. All were trained with \texttt{caret}
-\cite{caret} on the same folds. A dummy model that always predicts the training prevalence is the baseline; it is
-not counted as an algorithm. The list above is also the interpretability order used to break ties under rule~C
+\cite{caret,kuhn_johnson} on the same folds, and ROC AUC was computed with \texttt{pROC} \cite{proc}. A dummy model is the
+baseline; it is not counted as an algorithm. It gives every record the same score (the training prevalence), so it
+cannot rank records, and its class prediction is the majority class (employed), hence its name \emph{Dummy
+(majority)}. Because all its scores are equal, any cut-off at or below that score flags every record, so in
+Table~\ref{tab:leaderboard} it has recall 1 and an accuracy equal to the test share of unemployed records. The list above is also the interpretability order used to break ties under rule~C
 (simplest first).
 
 \noindent The metrics are defined for the positive class \emph{Unemployed}:
@@ -230,12 +236,12 @@ details for people who never moved) were coded as their own level (``Non-migrant
 TVET training was kept as ``Not stated''. Variables that encode or follow the outcome (job, hours, income,
 job-search questions, NEET) and all identifiers were excluded (\texttt{Data/leakage\_audit.csv}).
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_sample_flow.tex}
 \caption{From the raw survey file to the analytical sample (person-records left after each step).}\label{fig:flow}
 \end{figure}
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Sample flow from the raw file to the analytical sample (person-records).}\label{tab:flow}
 \input{tables/sample_flow.tex}
 \end{table}
@@ -254,13 +260,13 @@ female share is higher at every education level; the intervals resample whole ho
 is NISR's attainment category ``None'': it contains youth with 0--5 years of schooling, not only youth who never
 attended.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_rates.tex}
 \caption{Share of unemployed records by group (analytical sample). Coral bars are above the overall share, teal
 bars below it; the dashed line is the overall share.}\label{fig:rates}
 \end{figure}
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_education_sex.tex}
 \caption{Unemployed share by education level and sex, with 95\% household-bootstrap intervals (analytical sample,
 not national rates).}\label{fig:edusex}
@@ -271,7 +277,7 @@ exist only once the outcome is known (Figure~\ref{fig:groupq}). Most unemployed 
 three months and live mainly on their parents' support; nearly all employed youth work informally. Having a job is
 therefore not the same as having a secure job.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_group_questions.tex}
 \caption{Answers to questions asked only to unemployed (coral) or only to employed records (teal). Descriptive;
 never used by the model.}\label{fig:groupq}
@@ -287,18 +293,18 @@ another improved the mean cross-validated ROC AUC by more than 0.005. The chosen
 education. Geography is represented by the five \textbf{provinces}, giving \nPredictors predictors. Every predictor
 is a characteristic recorded at the interview that does not depend on the outcome.
 
-\begin{table}[H]\centering
+\begin{table}[!htbp]\centering
 \caption{The candidate predictors (NISR source variable, type and levels in the analytical sample).}\label{tab:predictors}
 \input{tables/predictors.tex}
 \end{table}
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Association between pairs of candidate predictors (Cram\'er's $V$; 1 = one variable determines the
 other).}\label{tab:redundancy}
 \input{tables/redundancy.tex}
 \end{table}
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Rule A: mean ROC AUC over 5 household-grouped folds (training set).}\label{tab:stepA}
 \input{tables/stepA.tex}
 \end{table}
@@ -319,7 +325,7 @@ household-grouped folds were used for every choice. The code asserts zero househ
 person-signature overlap between training and test, and zero household overlap between folds. A second set of
 five PSU-grouped folds tests generalisation to unseen survey areas.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_design.tex}
 \caption{Validation design. Every choice is made on training folds; the test households are scored once, after
 the lock.}\label{fig:design}
@@ -337,7 +343,7 @@ cross-validated ROC AUC of all three models and roughly doubled the Brier score,
 \textbf{\strategy}: the models learn from the natural class balance, and the imbalance is handled later by the
 threshold.
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Rule B: class-imbalance strategies (training set, household-grouped CV; AP and Brier from out-of-fold
 predictions at natural prevalence).}\label{tab:stepB}
 \input{tables/stepB.tex}
@@ -351,29 +357,29 @@ the rule selected the \textbf{\winner} (mean CV ROC AUC \cvWinner, SD \cvWinnerS
 \cvDummy, as expected. The linear SVM performed poorly (its solver hit the iteration limit and a small cost grid
 was used); it is reported as run, not re-tuned after the fact.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_model_comparison.tex}
 \caption{Model comparison. Filled dots: mean cross-validated ROC AUC (the selection metric) with $\pm1$ SD over the
 five folds; open coral circles: test ROC AUC, computed after the lock and not used for the choice.}\label{fig:compare}
 \end{figure}
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Cross-validated performance (training set; used for selection) and test performance (shown after the
 lock; not used for selection). Bold: locked winner.}\label{tab:board}
 \input{tables/leaderboard.tex}
 \end{table}
 
-\noindent Table~\ref{tab:pycaret} reports every model on the test set in the familiar format of a
-\texttt{compare\_models} table. Each model is scored at its own threshold, the one that maximised $F_1$ on its
+\noindent Table~\ref{tab:leaderboard} reports every model on the test set in one leaderboard with the usual
+classification metrics. Each model is scored at its own threshold, the one that maximised $F_1$ on its
 out-of-fold training predictions, so the threshold-based columns are comparable across models. These columns were
 computed after the lock and did not influence the choice. Accuracy is low for every useful model because a low
 threshold trades accuracy for recall; the majority baseline shows why accuracy alone is misleading here.
 
-\begin{table}[H]\centering
+\begin{table}[!htbp]\centering
 \caption{All models on the test set, sorted by ROC AUC (after the lock; not used for selection). Each model uses its
 own out-of-fold $F_1$ threshold. Prec.\ = precision; TT = training time in seconds (all grid points, 5 folds).
-Bold: locked winner.}\label{tab:pycaret}
-\input{tables/pycaret_table.tex}
+Bold: locked winner.}\label{tab:leaderboard}
+\input{tables/test_leaderboard.tex}
 \end{table}
 
 \subsection{Calibration and threshold (locked before the test)}\label{sec:lock}
@@ -385,12 +391,12 @@ $c=\threshold$ that maximised $F_1$ on the out-of-fold predictions (training rec
 \oofPrecision; Figure~\ref{fig:threshold}). The model, tuning, calibration decision and threshold were saved with a
 file hash at \lockedAt; the test code refuses to run if the models changed after the lock.
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Rule D: calibration methods on cross-fitted out-of-fold training predictions.}\label{tab:calchoice}
 \input{tables/calibration_choice.tex}
 \end{table}
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_threshold.tex}
 \caption{Rule E: recall, precision, specificity and $F_1$ of the out-of-fold training predictions at every cut-off.
 The test set was never used to choose the cut-off.}\label{fig:threshold}
@@ -401,7 +407,7 @@ The locked pipeline was applied \emph{once} to the \nTest test records (\hhTest 
 choice; \unempTest unemployed). Table~\ref{tab:test} gives the metrics with 95\% household-cluster bootstrap
 intervals (1,000 resamples of whole households \cite{cameron}).
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Locked \winner on the test set (threshold \threshold). Intervals: household-cluster bootstrap.}\label{tab:test}
 \input{tables/test_metrics.tex}
 \end{table}
@@ -411,13 +417,13 @@ intervals (1,000 resamples of whole households \cite{cameron}).
 value of \prevTest, but far from perfect. At the locked threshold it finds \testRecall of unemployed records,
 while about one in five flagged records is truly unemployed (precision \testPrec).
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_roc_pr.tex}
 \caption{ROC and precision--recall curves of the locked model on the test set. The coral dot is the locked
 threshold.}\label{fig:rocpr}
 \end{figure}
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \begin{minipage}[b]{0.52\textwidth}\centering
 \input{figures/fig_confusion.tex}
 \caption{Confusion matrix (test set, locked threshold).}\label{fig:cm}
@@ -447,7 +453,7 @@ only than the \holmSigModels (\nHolmSig of \nComparisons comparisons). Most othe
 of it, and the larger gaps (KNN, naive Bayes, QDA, RDA) are not significant after adjustment. Non-significance is
 not proof that the models are equivalent.
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Paired AUC differences on the test set (household bootstrap, Holm-adjusted; exploratory).}\label{tab:diff}
 \input{tables/auc_differences.tex}
 \end{table}
@@ -458,7 +464,7 @@ area. Removing sex changes the CV ROC AUC by \noSexDiff: sex adds a small amount
 Keeping it raises the fairness question discussed in Section~\ref{sec:sub}, because the model then scores
 otherwise similar women and men differently.
 
-\begin{table}[H]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Sensitivity checks with the locked tuning (training set, 5 folds).}\label{tab:sens}
 \input{tables/sensitivity.tex}
 \end{table}
@@ -475,13 +481,13 @@ scores sit higher. Ranking is better for urban (\aucUrban) than rural records (\
 were \emph{not} adopted: they would trade one kind of error for another and require a policy choice, not a
 statistical one.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_subgroups.tex}
 \caption{Subgroup reliability on the test set at the locked threshold (bars: 95\% household-bootstrap intervals;
 coral = sex, navy = residence).}\label{fig:sub}
 \end{figure}
 
-\begin{table}[H]\centering\footnotesize
+\begin{table}[!htbp]\centering\footnotesize
 \caption{Subgroup performance on the test set at the locked threshold.}\label{tab:sub}
 \input{tables/subgroups.tex}
 \end{table}
@@ -495,7 +501,7 @@ stage and of who depends on whom; it may partly proxy for age, marriage and hous
 \emph{predictive associations in this sample}, not causes: a variable can be useful because it is linked to other,
 unmeasured circumstances.
 
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \input{figures/fig_importance.tex}
 \caption{Permutation importance of the locked model on the test set (mean of 20 shuffles, bars $\pm1$ SD).}\label{fig:imp}
 \end{figure}
@@ -527,7 +533,14 @@ research, not findings of this study.
 \subsection{Web application}
 The results are presented in an interactive Shiny web application, available online at\\[3pt]
 \centerline{\href{https://nbrancal-machine-learning-pbl.share.connect.posit.cloud}{\textcolor{navy}{\faGlobe\ \texttt{https://nbrancal-machine-learning-pbl.share.connect.posit.cloud}}}}\\[3pt]
-What the app can do:
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.9pt}
+\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_overview.png}}\\[6pt]
+\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_risk.png}}
+\caption{The deployed web application: the overview page (top) and the unemployment-risk prediction page (bottom).}\label{fig:app}
+\end{figure}
+
+\noindent What the app can do:
 \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
 \item \textbf{Explain the model.} An overview of the locked model, the comparison of all models (table,
       cross-validation folds, ROC curves, paired differences), the locked test result, and subgroups and importance.
@@ -542,19 +555,14 @@ What the app can do:
       is unemployed, education and skills, geography, unemployed youth, employed youth, household and time use).
 \end{itemize}
 The app uses only aggregated tables (groups under 30 records suppressed) and a model object from which every
-training record was removed, so it can be published without exposing survey records.
+training record was removed, so it can be published without exposing survey records. The app is hosted on Posit Connect Cloud; if nobody has
+opened it for a while, the first visit may take up to a minute while it starts.
 Figure~\ref{fig:app} shows two pages. The \emph{overview} (top) states the question, the locked model
 (\winner) and its headline test results: ROC AUC \testAUC, \testRecall of unemployed records found and \testSpec of
 employed records correctly cleared; the left menu lists every page. The \emph{unemployment risk} page (bottom) has
 the profile inputs grouped as person, education, and place and household; the gauge shows the predicted risk for the
 chosen profile against the sample average, with a plain-language reading below it.
 
-\begin{figure}[H]\centering
-\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.9pt}
-\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_overview.png}}\\[6pt]
-\fcolorbox{navy!50}{white}{\includegraphics[width=0.94\textwidth]{figures/app_risk.png}}
-\caption{The deployed web application: the overview page (top) and the unemployment-risk prediction page (bottom).}\label{fig:app}
-\end{figure}
 
 % ================================================================= 6
 \section{Conclusion and Recommendations}
@@ -581,7 +589,10 @@ are responsible for the analysis, in line with the university's academic-integri
 
 \appendix
 \section{Tuning grids and selected values}\label{app:tuning}
-\begin{table}[H]\centering\small
+AdaBoost was fitted with the same \texttt{gbm} function as gradient boosting, using the AdaBoost (exponential)
+loss instead of the Bernoulli loss, and was tuned on the same grid. Both therefore list the same hyper-parameters,
+and here the same values were selected; their scores differ (Table~\ref{tab:board}) because the loss differs.
+\begin{table}[!htbp]\centering\small
 \input{tables/tuning.tex}
 \end{table}
 
