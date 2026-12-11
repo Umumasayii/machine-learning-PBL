@@ -12,31 +12,22 @@ output:
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_knit$set(root.dir = normalizePath(".."))   # paths relative to the project folder
+knitr::opts_knit$set(root.dir = normalizePath(".."))
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center",
                       fig.width = 7, fig.height = 4, dpi = 110)
 ```
 
 > **What this file does.** It trains and compares 15 classification algorithms (plus a baseline) with
 > **caret**, chooses one with rules written *before* training, locks it, and evaluates it **once** on
-> held-out households. It writes:
->
-> * `Data/split.rds`, `Data/trained_models.rds`, `Data/locked_protocol.rds` (**private**: they contain records);
-> * `Report/numbers_model.tex`, `Report/tables/` and `Report/figure_data/` for the report;
-> * `App/assets/*.csv` and `App/model/locked_model.rds` - everything the web app needs: aggregated tables and the locked model
->   **without** any training record.
->
-> Run `01_Data_Preparation_and_EDA.Rmd` first. Training takes about 25 minutes the first time; later knits
-> reuse `Data/trained_models.rds` (delete it to train again).
 
 # Setup
 
 ```{r packages}
 library(dplyr)
 library(ggplot2)
-library(caret)        # one interface for every algorithm
-library(pROC)         # ROC AUC
-library(doParallel)   # train on several cores
+library(caret)
+library(pROC)         
+library(doParallel)   
 library(knitr)
 library(kableExtra)
 ```
@@ -180,20 +171,6 @@ saveRDS(list(train = train, test = test), file.path(data_dir, "split.rds"))
 nice_table(transform(fold_check, Prevalence = pct(Prevalence)), "Partitions and folds")
 ```
 
-# Rules written before training
-
-| Rule | Question | Decision rule (selection metric: mean ROC AUC over the 5 household folds) |
-|---|---|---|
-| **A** | Which education variable? | Compare *level*, *years* and *both* with elastic net and random forest. Keep the simplest (*level*) unless another set gains more than 0.005. Geography is province. |
-| **B** | Rebalance the classes? | Compare *none*, *down*- and *up-sampling* (inside training folds) with logistic regression, random forest and gradient boosting. Keep *none* unless a strategy gains more than 0.005. |
-| **C** | Which algorithm? | Every algorithm within 0.005 of the best is a candidate; the **most interpretable** candidate wins (order below). |
-| **D** | Calibrate the probabilities? | *None*, *Platt* or *isotonic*: lowest cross-fitted Brier score on out-of-fold predictions. |
-| **E** | Which cut-off? | The threshold with the highest F1 on out-of-fold predictions. |
-
-The winner, its tuning, the calibration and the threshold are saved (locked) **before** the test set is
-used, and nothing is changed afterwards. Two scope decisions are disclosed in the report: geography was
-restricted to province after a district version had been tried, and the comparison was extended to 15
-algorithms (the set used in the group's first comparison) after a first evaluation.
 
 ```{r rule-order}
 order_simple <- c("Logistic regression", "Ridge", "Lasso", "Elastic net", "LDA", "Naive Bayes", "Decision tree",
